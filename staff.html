@@ -228,9 +228,11 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
             <button class="tab-btn active" id="tab-btn-out" onclick="tryOpenPanel('out-panel', this, 'outgoing')"><i class="fas fa-paper-plane"></i> كتاب صادر</button>
             <button class="tab-btn" id="tab-btn-in" onclick="tryOpenPanel('in-panel', this, 'incoming')"><i class="fas fa-inbox"></i> إجابة وارد</button>
             <button class="tab-btn" id="tab-btn-badge" onclick="tryOpenPanel('badge-panel', this, 'badges')" style="display:none;"><i class="fas fa-id-card"></i> باجات سيارات</button>
-            <button class="tab-btn" id="tab-btn-local" onclick="tryOpenPanel('local-panel', this, 'admin')" style="display:none;"><i class="fas fa-map-marker-alt"></i> كتب محلية</button>
+            <button class="tab-btn" id="tab-btn-local" onclick="tryOpenPanel('local-panel', this, 'local')" style="display:none;"><i class="fas fa-map-marker-alt"></i> كتب محلية</button>
             <button class="tab-btn" id="tab-btn-media" onclick="tryOpenPanel('media-panel', this, 'admin')" style="display:none; color:var(--primary);"><i class="fas fa-bullhorn"></i> لوحة الإعلام</button>
             <button class="tab-btn" id="tab-btn-arch" onclick="tryOpenPanel('arch-panel', this, 'archive')"><i class="fas fa-archive"></i> سجل الأرشيف</button>
+            <button class="tab-btn" id="tab-btn-members" onclick="tryOpenPanel('members-panel', this, 'members')" style="display:none"><i class="fas fa-users"></i> الأسماء المشمولة</button>
+            <button class="tab-btn" id="tab-btn-settings" onclick="tryOpenPanel('settings-panel', this, 'settings')" style="display:none"><i class="fas fa-sliders"></i> إعدادات الإدارة</button>
         </div>
 
         <!-- 1. الصادر -->
@@ -245,7 +247,7 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
                     <div class="form-group"><label>تاريخ الكتاب *</label><input type="date" class="form-control" id="out-date" required></div>
                     <div class="form-group"><label>المعرف (اختياري)</label><input type="text" class="form-control" id="out-identifier"></div>
                     <div class="form-group full"><label>موضوع الكتاب *</label><textarea class="form-control" id="out-subject" rows="2" required></textarea></div>
-                    <div class="form-group full"><label>إرفاق صورة الكتاب (اختياري)</label><input type="file" class="form-control" accept="image/*" style="padding: 9px; background:white;"></div>
+                    <div class="form-group full"><label>إرفاق المخاطبة والمرفقات (اختياري — يمكن اختيار عدة صور أو ملفات PDF)</label><input type="file" class="form-control" accept="image/*,application/pdf" multiple style="padding: 9px; background:white;"></div>
                 </div>
                 <button type="submit" class="btn-main" style="background:var(--blue); color:white;"><i class="fas fa-save"></i> حفظ في الصادر</button>
             </form>
@@ -260,10 +262,10 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
                     <div class="form-group"><label>الوزارة / الجهة *</label><input type="text" class="form-control" id="in-ministry" required></div>
                     <div class="form-group"><label>رقم الوارد *</label><input type="text" class="form-control" id="in-num" required></div>
                     <div class="form-group"><label>تاريخ الوارد *</label><input type="date" class="form-control" id="in-date" required></div>
-                    <div class="form-group full"><div class="reference-heading"><i class="fas fa-user-check"></i><span>الربط التلقائي حسب الاسم الثنائي أو الثلاثي أو الكامل</span><small>يبحث في الصادر والوارد تلقائياً؛ لا تحتاج رقم كتاب أو كود ربط. الأسماء المتكررة تُعرض للمراجعة.</small></div></div>
+                    <div class="form-group full"><div class="reference-heading"><i class="fas fa-user-check"></i><span>الربط التلقائي حسب الاسم وموضوع الكتاب</span><small>يبحث عن الاسم في الصادر، ثم يقارن الموضوع؛ إذا تعددت الكتب أو لم يتأكد التطابق تبقى الحالة للمراجعة.</small></div></div>
                     <div class="form-group full"><label>هامش الوزير أو الجهة *</label><input type="text" class="form-control" id="in-margin" required></div>
                     <div class="form-group full"><label>الموضوع *</label><textarea class="form-control" id="in-subject" rows="2" required></textarea></div>
-                    <div class="form-group full"><label>إرفاق صورة الإجابة (اختياري)</label><input type="file" class="form-control" accept="image/*" style="padding: 9px; background:white;"></div>
+                    <div class="form-group full"><label>إرفاق الإجابة ومرفقاتها (اختياري — يمكن اختيار عدة صور أو ملفات PDF)</label><input type="file" class="form-control" accept="image/*,application/pdf" multiple style="padding: 9px; background:white;"></div>
                 </div>
                 <button type="submit" class="btn-main" style="background:var(--green); color:white;"><i class="fas fa-check-double"></i> حفظ وإنجاز</button>
             </form>
@@ -327,7 +329,7 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
                     <div class="form-group"><label>رقم الهاتف *</label><input type="tel" class="form-control" id="l-phone" required></div>
                     <div class="form-group full"><label>الجهة المعنون إليها *</label><input type="text" class="form-control" id="l-entity" required></div>
                     <div class="form-group full"><label>الموضوع *</label><input type="text" class="form-control" id="l-subject" required></div>
-                    <div class="form-group full"><label>إرفاق صورة الكتاب (اختياري)</label><input type="file" class="form-control" accept="image/*" style="padding: 9px; background:white;"></div>
+                    <div class="form-group full"><label>إرفاق الكتاب ومرفقاته (اختياري — يمكن اختيار عدة صور أو ملفات PDF)</label><input type="file" class="form-control" accept="image/*,application/pdf" multiple style="padding: 9px; background:white;"></div>
                 </div>
                 <button type="submit" class="btn-main" style="background:var(--teal); color:white;"><i class="fas fa-save"></i> حفظ في السجل المحلي</button>
             </form>
@@ -348,7 +350,7 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
                  <div class="correspondence-header">
                      <div><div class="correspondence-kicker"><i class="fas fa-chart-line"></i> تقرير المتابعة الإدارية</div>
                          <h2 id="correspondence-heading">الموقف الإنجازي للكتب الصادرة والإجابات الواردة</h2>
-                         <p>مطابقة تلقائية بالاسم بدءاً من كلمتين، مع مراعاة الثلاثي والرباعي وتوحيد الكتابة العربية؛ الأسماء المختصرة المشتركة أو المتكررة تحتاج مراجعة قبل الربط. كل صادر يُحتسب مرة واحدة.</p></div>
+                         <p>مطابقة الاسم أولاً، ثم ترجيح موضوع الكتاب؛ الأسماء المشمولة تدخل في المطابقة أيضاً، والحالات غير المؤكدة تُحال للمراجعة قبل الربط.</p></div>
                      <div class="correspondence-header-actions">
                          <button type="button" class="action-btn" id="correspondence-reconcile-btn" onclick="refreshCorrespondenceLinks()"><i class="fas fa-arrows-rotate"></i> تحديث الربط للسجلات السابقة</button>
                          <button type="button" class="action-btn" onclick="diagnoseCorrespondenceLinks()"><i class="fas fa-stethoscope"></i> فحص الربط (قراءة فقط)</button>
@@ -373,7 +375,42 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
              </section>
         </div>
 
-        <!-- 6. الأرشيف -->
+        <!-- 6. إدارة الأسماء المشمولة بالكتب -->
+        <div id="members-panel" class="panel">
+          <h3 class="panel-title"><i class="fas fa-users" style="color:var(--teal)"></i> إضافة أسماء مشمولة بكتاب صادر أو وارد</h3>
+          <p style="color:#64748b;line-height:1.9;margin-bottom:16px">يسجل الكتاب مرة واحدة، ثم تضيف أسماء الأشخاص المشمولين به. يمكن نسخ الصفوف مباشرة من Excel أو Google Sheets ولصقها هنا، أو إدخالها على أسطر.</p>
+          <div class="form-grid">
+            <div class="form-group"><label>نوع الكتاب</label><select id="members-book-type" class="form-control"><option value="outgoing">صادر</option><option value="incoming">وارد</option></select></div>
+            <div class="form-group"><label>رقم الكتاب</label><input id="members-book-num" class="form-control" maxlength="80" placeholder="رقم الصادر أو الوارد"></div>
+            <div class="form-group"><label>تاريخ الكتاب</label><input id="members-book-date" type="date" class="form-control"></div>
+            <div class="form-group full"><label>قائمة الأسماء — كل شخص بسطر وبالترتيب التالي</label>
+              <small style="display:block;color:#64748b;margin-bottom:7px">الاسم الكامل | الهاتف | الجامعة | الكلية | القسم | المرحلة | المعرّف</small>
+              <textarea id="members-paste-lines" class="form-control" rows="9" placeholder="أحمد محمد علي | 078... | جامعة الكوفة | الهندسة | مدني | الثانية | فلان&#10;زهراء كريم حسن | 077... | جامعة بغداد | القانون | عام | الثالثة | فلان"></textarea>
+            </div>
+          </div>
+          <button type="button" class="btn-main" onclick="saveMembersBulk()" style="background:var(--teal);color:#fff"><i class="fas fa-file-import"></i> مطابقة الكتاب وإضافة الأسماء</button>
+          <p id="members-help" style="font-size:12px;color:#64748b;margin-top:12px">تتم المطابقة برقم الكتاب وتاريخه. الأسماء المكررة في الكتاب نفسه يتم تجاوزها مع إظهار عددها.</p>
+        </div>
+
+        <!-- 7. إعدادات الإدارة المركزية -->
+        <div id="settings-panel" class="panel">
+          <h3 class="panel-title"><i class="fas fa-sliders" style="color:var(--gold)"></i> إعدادات الإدارة والصلاحيات</h3>
+          <p style="color:#64748b;line-height:1.9;margin-bottom:16px">تغيير كلمات المرور، تفعيل أو تعطيل الصلاحيات، وتحديد الأقسام والإجراءات المسموحة لكل دور. كلمة المرور لا تظهر بعد حفظها؛ تظهر فقط خانة فارغة لتعيين كلمة جديدة.</p>
+          <div id="staff-settings-container"><p style="color:#64748b">اضغط تحديث الإعدادات لقراءة الصلاحيات الحالية.</p></div>
+          <details style="border:1px dashed #cbd5e1;border-radius:12px;padding:14px;margin-top:14px"><summary style="cursor:pointer;font-weight:900;color:var(--primary)">إضافة صلاحية جديدة مستقبلاً</summary>
+            <div class="form-grid" style="margin-top:14px"><div class="form-group"><label>اسم الصلاحية</label><input id="custom-role-title" class="form-control" placeholder="مثال: موظف استقبال"></div><div class="form-group"><label>الرقم السري الأولي</label><input id="custom-role-pin" type="password" class="form-control" maxlength="32" autocomplete="new-password"></div>
+            <div class="form-group full"><label>الأقسام المسموحة</label><div id="custom-role-sections" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px"></div></div>
+            <div class="form-group full"><label>الإجراءات المسموحة</label><div id="custom-role-caps" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px"></div></div></div>
+            <button type="button" class="action-btn" onclick="addCustomRoleToSettings()"><i class="fas fa-plus"></i> إضافة الصلاحية إلى قائمة الحفظ</button>
+          </details>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
+            <button type="button" class="action-btn" onclick="loadStaffSettings()"><i class="fas fa-sync"></i> تحديث الإعدادات</button>
+            <button type="button" class="btn-main" onclick="saveStaffSettings()" style="width:auto;padding-inline:24px;background:var(--primary);color:#fff"><i class="fas fa-save"></i> حفظ إعدادات الصلاحيات</button>
+          </div>
+          <p style="font-size:12px;color:#a16207;margin-top:13px">تنبيه: لا تعطّل صلاحية المدير العام ولا تزل منها إدارة الإعدادات. تبقى صلاحية المدير العام فعالة دائماً.</p>
+        </div>
+
+        <!-- 8. الأرشيف -->
         <div id="arch-panel" class="panel">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:10px;">
                 <h3 class="panel-title" style="margin:0; border:none;" id="archive-main-title"><i class="fas fa-database"></i> سجل الأرشيف</h3>
@@ -403,7 +440,7 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
 
     <footer class="system-footer"><div class="footer-mark"><i class="fas fa-landmark"></i><span><strong>مكتب النائب سهام منعم المحنة</strong> — منظومة الأرشيف الإداري</span></div><div>واجهة داخلية لإدارة السجلات والمتابعة • <span id="footer-year"></span></div></footer>
 
-    <input type="file" id="global-file-upload" class="hidden-file-input" accept="image/*">
+    <input type="file" id="global-file-upload" class="hidden-file-input" accept="image/*,application/pdf" multiple>
 
     <!-- نافذة عرض الباركود المصغرة مع زر الطباعة -->
     <div class="modal-overlay" id="qr-modal">
@@ -420,6 +457,8 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
     </div>
 
 
+    <div id="members-modal" class="modal-overlay" style="z-index:10002;display:none" onclick="if(event.target===this)this.style.display='none'"><div class="qr-modal" style="max-width:620px;max-height:85vh;overflow:auto;text-align:right"><button class="btn-close-modal" onclick="document.getElementById('members-modal').style.display='none'"><i class="fas fa-times"></i></button><h3 style="color:var(--primary);margin-bottom:15px">الأسماء المشمولة بالكتاب</h3><div id="members-modal-content"></div></div></div>
+    <div id="link-review-modal" class="modal-overlay" style="z-index:10003;display:none" onclick="if(event.target===this)this.style.display='none'"><div class="qr-modal" style="max-width:760px;max-height:88vh;overflow:auto;text-align:right"><button class="btn-close-modal" onclick="document.getElementById('link-review-modal').style.display='none'"><i class="fas fa-times"></i></button><h3 style="color:var(--primary);margin-bottom:8px">اختيار كتاب الصادر المرتبط</h3><p style="font-size:12px;color:#64748b;margin-bottom:14px">راجع الموضوع ورقم الكتاب وتاريخه، ثم اختر الصادر الصحيح. سيتم حفظ اختيارك يدوياً حتى لا يتغير عند تحديث المطابقة.</p><div id="link-review-modal-content"></div></div></div>
     <div id="toast">تم الحفظ</div>
 
     <!-- منطقة الطباعة المخفية -->
@@ -432,11 +471,15 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
         let currentUserTitle = "";
         let demoMode = false; // وضع المعاينة مفعّل في ملف المعاينة المنفصل فقط.
         let currentUserRole = "";
+        let currentUserSections = [];
+        let currentUserCapabilities = [];
         let currentArchiveView = "outgoing";
         let archiveData = { outgoing: [], incoming: [], delivered: [], badges: [], localLetters: [], appRequests: [], audit: [] };
         let lastBadgeData = null; 
-        let currentUploadRowIndex = null; // الاعتماد على رقم السطر
-        let currentUploadViewType = ""; 
+        let currentUploadRowIndex = null;
+        let currentUploadRecordId = "";
+        let currentUploadViewType = "";
+        let staffSettingsCache = []; 
 
         function escapeHtml(value) {
             return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -463,27 +506,55 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
 
         function getBase64(file) {
             return new Promise((resolve, reject) => {
-                if (!file || !/^image\/(jpeg|png|webp)$/i.test(file.type)) return reject(new Error('نوع الصورة غير مدعوم'));
-                if (file.size > 8 * 1024 * 1024) return reject(new Error('حجم الصورة يتجاوز 8 ميغابايت'));
+                if (!file) return reject(new Error('لم يتم اختيار ملف'));
+                if (file.size > 10 * 1024 * 1024) return reject(new Error('حجم الملف يتجاوز 10 ميغابايت'));
+                if (file.type === 'application/pdf') {
+                    const reader = new FileReader();
+                    reader.onerror = () => reject(new Error('تعذرت قراءة ملف PDF'));
+                    reader.onload = e => resolve(e.target.result);
+                    reader.readAsDataURL(file);
+                    return;
+                }
+                if (!/^image\/(jpeg|png|webp)$/i.test(file.type)) return reject(new Error('الملفات المسموحة صور JPG/PNG/WEBP أو PDF'));
                 const reader = new FileReader();
                 reader.onerror = () => reject(new Error('تعذرت قراءة الصورة'));
                 reader.onload = (e) => {
                     const img = new Image();
                     img.onerror = () => reject(new Error('ملف الصورة غير صالح'));
                     img.onload = () => {
-                        const maxSide = 1200;
+                        const maxSide = 1600;
                         const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
                         const canvas = document.createElement('canvas');
                         canvas.width = Math.max(1, Math.round(img.width * scale));
                         canvas.height = Math.max(1, Math.round(img.height * scale));
                         const ctx = canvas.getContext('2d');
                         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                        resolve(canvas.toDataURL('image/jpeg', 0.72));
+                        resolve(canvas.toDataURL('image/jpeg', 0.78));
                     };
                     img.src = e.target.result;
                 };
                 reader.readAsDataURL(file);
             });
+        }
+        function canAccessSection(section) {
+            return currentUserRole === 'admin' || currentUserSections.indexOf(section) >= 0;
+        }
+        function canDo(capability) {
+            return currentUserRole === 'admin' || currentUserCapabilities.indexOf('*') >= 0 || currentUserCapabilities.indexOf(capability) >= 0;
+        }
+        function hasAnyArchiveSection() {
+            return ['outgoing','incoming','badges','local','app','audit'].some(canAccessSection);
+        }
+        async function uploadFilesToRecord(recordId, sheetType, files) {
+            let done = 0, failed = [];
+            for (const file of Array.from(files || [])) {
+                try {
+                    const dataUrl = await getBase64(file);
+                    const result = await safeFetch({action:'upload_archive_attachment',recordId:recordId,sheetType:sheetType,imageBase64:dataUrl,imageName:file.name,documentType:file.name});
+                    if (result && result.result === 'success') done++; else failed.push(file.name);
+                } catch (error) { failed.push(file.name + ' (' + (error.message || 'تعذر القراءة') + ')'); }
+            }
+            return {done,failed};
         }
 
         async function safeFetch(payload) {
@@ -537,6 +608,8 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
                 authToken = result.token;
                 currentUserRole = result.role;
                 currentUserTitle = result.title || 'مستخدم';
+                currentUserSections = Array.isArray(result.sections) ? result.sections : (result.role === 'admin' ? ['outgoing','incoming','badges','local','media','app','audit'] : []);
+                currentUserCapabilities = Array.isArray(result.capabilities) ? result.capabilities : [];
                 sessionStorage.setItem('staffAuthToken', authToken);
                 if (currentUserRole === 'admin') {
                     document.getElementById('security-scanner').style.display = 'flex';
@@ -555,85 +628,89 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
             document.getElementById('user-role-label').innerText = currentUserTitle;
             applyRoleRestrictions();
             // نحمّل السجل أولاً ثم نسجل حدث الدخول؛ يقلل تزاحم طلبين على Apps Script لحظة الدخول.
-            loadArchive().then(() => logAuditAction('تسجيل دخول ناجح'));
+            loadArchive().then(() => { if (canDo('audit')) logAuditAction('تسجيل دخول ناجح'); if (currentUserRole === 'admin') loadStaffSettings(); });
         }
 
         function applyRoleRestrictions() {
-            const adminTabs = document.getElementById('admin-sub-tabs');
-            const subBtns = document.querySelectorAll('.sub-tab-btn');
-            const mainTabs = ['tab-btn-out','tab-btn-in','tab-btn-badge','tab-btn-local','tab-btn-media','tab-btn-arch'];
-            const statCards = ['card-st-out','card-st-in','card-st-del','card-st-badge','card-st-local','card-st-app'];
-
-            // ابدأ دائماً من حالة نظيفة حتى لا تنتقل صلاحيات/إخفاءات مستخدم سابق إلى المستخدم التالي.
-            mainTabs.forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
-            statCards.forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
-            if (adminTabs) adminTabs.style.display = 'none';
-            subBtns.forEach(b => { b.style.display = 'none'; });
-
-            // التصدير وطباعة السجل للمدير فقط؛ طباعة باركود الباج متاحة للمدير وموظف الباجات.
-            const isAdmin = currentUserRole === 'admin';
-            const canPrintBadge = isAdmin || currentUserRole === 'badges';
-            document.body.classList.toggle('staff-no-print', !isAdmin);
-            ['btn-export-csv','btn-print-archive'].forEach(id => {
-                const el = document.getElementById(id);
-                if (el) el.style.display = isAdmin ? '' : 'none';
+            const adminTabs=document.getElementById('admin-sub-tabs');
+            const mainTabs=['tab-btn-out','tab-btn-in','tab-btn-badge','tab-btn-local','tab-btn-media','tab-btn-arch','tab-btn-members','tab-btn-settings'];
+            const statCards=['card-st-out','card-st-in','card-st-del','card-st-badge','card-st-local','card-st-app'];
+            mainTabs.forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});
+            statCards.forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});
+            document.querySelectorAll('.sub-tab-btn').forEach(b=>b.style.display='none');
+            if(adminTabs)adminTabs.style.display='none';
+            const isAdmin=currentUserRole==='admin';
+            document.body.classList.toggle('staff-no-print',!isAdmin);
+            ['btn-export-csv','btn-print-archive'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display=isAdmin?'':'none';});
+            const qrPrintButton=document.getElementById('btn-print-qr');
+            if(qrPrintButton)qrPrintButton.style.display=(isAdmin||canDo('badge_manage'))?'':'none';
+            const accessTabs=[
+              ['outgoing','tab-btn-out','outgoing-form','out-panel','card-st-out','write_outgoing'],
+              ['incoming','tab-btn-in','incoming-form','in-panel','card-st-in','write_incoming'],
+              ['badges','tab-btn-badge','badge-form','badge-panel','card-st-badge','write_badges'],
+              ['local','tab-btn-local','local-form','local-panel','card-st-local','write_local']
+            ];
+            accessTabs.forEach(([section,tab,form,panel,stat,cap])=>{
+              if(canAccessSection(section)&&canDo(cap)){const t=document.getElementById(tab),st=document.getElementById(stat);if(t)t.style.display='flex';if(st)st.style.display='block';}
             });
-            const qrPrintButton = document.getElementById('btn-print-qr');
-            if (qrPrintButton) qrPrintButton.style.display = canPrintBadge ? '' : 'none';
-
-            if (isAdmin) {
-                mainTabs.forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'flex'; });
-                statCards.forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'block'; });
-                if (adminTabs) adminTabs.style.display = 'flex';
-                subBtns.forEach(b => { b.style.display = 'inline-block'; });
-                currentArchiveView = 'outgoing';
-                activatePanel('out-panel', document.getElementById('tab-btn-out'));
-                return;
+            if((canAccessSection('outgoing')&&canDo('members_outgoing'))||(canAccessSection('incoming')&&canDo('members_incoming'))){
+              document.getElementById('tab-btn-members').style.display='flex';
+              const memberTypeSelect=document.getElementById('members-book-type');
+              if(memberTypeSelect){
+                Array.from(memberTypeSelect.options).forEach(option=>{
+                  option.hidden=(option.value==='outgoing'&&!canDo('members_outgoing'))||(option.value==='incoming'&&!canDo('members_incoming'));
+                });
+                const firstAllowed=Array.from(memberTypeSelect.options).find(option=>!option.hidden);
+                if(firstAllowed)memberTypeSelect.value=firstAllowed.value;
+              }
             }
-
-            // كل موظف يرى نموذج اختصاصه وأرشيف اختصاصه فقط.
-            const archiveTab = document.getElementById('tab-btn-arch');
-            if (archiveTab) archiveTab.style.display = 'flex';
-
-            if (currentUserRole === 'outgoing') {
-                document.getElementById('tab-btn-out').style.display = 'flex';
-                document.getElementById('card-st-out').style.display = 'block';
-                document.getElementById('archive-main-title').innerHTML = '<i class="fas fa-paper-plane" style="color:var(--blue);"></i> أرشيف سجل الصادر';
-                currentArchiveView = 'outgoing';
-                activatePanel('out-panel', document.getElementById('tab-btn-out'));
-            } else if (currentUserRole === 'incoming') {
-                document.getElementById('tab-btn-in').style.display = 'flex';
-                document.getElementById('card-st-in').style.display = 'block';
-                document.getElementById('card-st-del').style.display = 'block';
-                document.getElementById('archive-main-title').innerHTML = '<i class="fas fa-inbox" style="color:var(--green);"></i> أرشيف الوارد والتسليم';
-                if (adminTabs) adminTabs.style.display = 'flex';
-                document.getElementById('sub-in').style.display = 'inline-block';
-                document.getElementById('sub-del').style.display = 'inline-block';
-                currentArchiveView = 'incoming';
-                activatePanel('in-panel', document.getElementById('tab-btn-in'));
-            } else if (currentUserRole === 'badges') {
-                document.getElementById('tab-btn-badge').style.display = 'flex';
-                document.getElementById('card-st-badge').style.display = 'block';
-                document.getElementById('archive-main-title').innerHTML = '<i class="fas fa-id-card" style="color:var(--purple);"></i> أرشيف الباجات الأمنية';
-                if (adminTabs) adminTabs.style.display = 'flex';
-                document.getElementById('sub-badge').style.display = 'inline-block';
-                currentArchiveView = 'badges';
-                activatePanel('badge-panel', document.getElementById('tab-btn-badge'));
+            if(isAdmin)document.getElementById('tab-btn-settings').style.display='flex';
+            if(canAccessSection('media')&&isAdmin)document.getElementById('tab-btn-media').style.display='flex';
+            if(hasAnyArchiveSection())document.getElementById('tab-btn-arch').style.display='flex';
+            if(isAdmin){
+              statCards.forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='block';});
+              if(adminTabs)adminTabs.style.display='flex';
+              document.querySelectorAll('.sub-tab-btn').forEach(b=>b.style.display='inline-block');
+              currentArchiveView='outgoing';activatePanel('out-panel',document.getElementById('tab-btn-out'));return;
             }
+            // تحديد السجل الأول الذي يستطيع المستخدم الاطلاع عليه.
+            const views=['outgoing','incoming','badges','local','app','audit'];
+            const first=views.find(v=>canAccessSection(v))||'outgoing';
+            currentArchiveView=first==='local'?'localLetters':first;
+            if(adminTabs&&hasAnyArchiveSection()){
+              adminTabs.style.display='flex';
+              const map={outgoing:'sub-out',incoming:'sub-in',badges:'sub-badge',local:'sub-local',app:'sub-app',audit:'sub-audit'};
+              views.forEach(v=>{const id=map[v],el=id?document.getElementById(id):null;if(el&&canAccessSection(v))el.style.display='inline-block';});
+              if(canAccessSection('incoming')&&canDo('deliver'))document.getElementById('sub-del').style.display='inline-block';
+            }
+            // الصلاحيات الجديدة للاطلاع فقط لا ترى نماذج الإدخال أو أزرار الكتابة.
+            if(canAccessSection('outgoing')&&canDo('write_outgoing'))activatePanel('out-panel',document.getElementById('tab-btn-out'));
+            else if(canAccessSection('incoming')&&canDo('write_incoming'))activatePanel('in-panel',document.getElementById('tab-btn-in'));
+            else if(canAccessSection('badges')&&canDo('write_badges'))activatePanel('badge-panel',document.getElementById('tab-btn-badge'));
+            else if(canAccessSection('local')&&canDo('write_local'))activatePanel('local-panel',document.getElementById('tab-btn-local'));
+            else {activatePanel('arch-panel',document.getElementById('tab-btn-arch'));renderCurrentArchive();}
+            if(currentUserRole==='incoming'&&canDo('deliver'))document.getElementById('card-st-del').style.display='block';
+            if(canAccessSection('local'))document.getElementById('archive-main-title').innerHTML='<i class="fas fa-map-marker-alt" style="color:var(--teal);"></i> أرشيف الكتب المحلية';
+            if(canAccessSection('badges'))document.getElementById('archive-main-title').innerHTML='<i class="fas fa-id-card" style="color:var(--purple);"></i> أرشيف الباجات الأمنية';
+            if(canAccessSection('incoming')&&!canAccessSection('outgoing'))document.getElementById('archive-main-title').innerHTML='<i class="fas fa-inbox" style="color:var(--green);"></i> أرشيف الوارد';
         }
 
         function tryOpenPanel(panelId, btn, requiredAccess) {
-            // حارس واجهة لتقليل الأخطاء العرضية؛ التفويض الأمني النهائي يجب أن يفرضه الخادم أيضاً.
-            const role = currentUserRole;
-            const allowed = demoMode || role === 'admin' ||
-                (requiredAccess === 'outgoing' && role === 'outgoing') ||
-                (requiredAccess === 'incoming' && role === 'incoming') ||
-                (requiredAccess === 'badges' && role === 'badges') ||
-                (requiredAccess === 'archive' && ['outgoing','incoming','badges'].includes(role));
-            if (!allowed) { showToast('هذا القسم غير متاح للدور الحالي.'); return; }
-            activatePanel(panelId, btn);
-            if (requiredAccess === "archive") loadArchive();
-            if (panelId === "media-panel") updateMediaDashboard();
+            const role=currentUserRole;
+            const allowed=demoMode||
+              (requiredAccess==='admin'&&role==='admin')||
+              (requiredAccess==='settings'&&role==='admin')||
+              (requiredAccess==='members'&&(canDo('members_outgoing')||canDo('members_incoming')))||
+              (requiredAccess==='archive'&&hasAnyArchiveSection())||
+              (requiredAccess==='outgoing'&&canDo('write_outgoing'))||
+              (requiredAccess==='incoming'&&canDo('write_incoming'))||
+              (requiredAccess==='badges'&&canDo('write_badges'))||
+              (requiredAccess==='local'&&canDo('write_local'));
+            if(!allowed){showToast('هذا القسم غير متاح للصلاحية الحالية.');return;}
+            activatePanel(panelId,btn);
+            if(requiredAccess==='archive')loadArchive();
+            if(panelId==='media-panel')updateMediaDashboard();
+            if(panelId==='settings-panel')loadStaffSettings();
         }
 
         function activatePanel(panelId, btn) {
@@ -644,17 +721,11 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
         }
 
         function switchArchiveView(viewName, btn) {
-            // لا تسمح حتى على مستوى الواجهة بتبديل الموظف إلى سجل خارج اختصاصه.
-            const role = currentUserRole;
-            const allowedView = role === 'admin' ||
-                (role === 'outgoing' && viewName === 'outgoing') ||
-                (role === 'incoming' && ['incoming','delivered'].includes(viewName)) ||
-                (role === 'badges' && viewName === 'badges');
-            if (!allowedView) { showToast('هذا السجل غير متاح للدور الحالي.'); return; }
-            currentArchiveView = viewName;
-            document.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            renderCurrentArchive();
+            const section=viewName==='delivered'?'incoming':viewName==='localLetters'?'local':viewName;
+            if(!canAccessSection(section)){showToast('هذا السجل غير متاح للصلاحية الحالية.');return;}
+            currentArchiveView=viewName;
+            document.querySelectorAll('.sub-tab-btn').forEach(b=>b.classList.remove('active'));
+            btn.classList.add('active');renderCurrentArchive();
         }
 
         function logoutStaff() {
@@ -667,6 +738,9 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
             sessionStorage.removeItem('staffAuthToken');
             currentUserRole = '';
             currentUserTitle = '';
+            currentUserSections = [];
+            currentUserCapabilities = [];
+
             document.getElementById('pin-input').value = '';
             document.getElementById('login-screen').style.display = 'flex';
             showToast('تم تسجيل الخروج من المنظومة');
@@ -678,6 +752,7 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
         }
 
         async function logAuditAction(actionDesc) {
+            if(!canDo('audit')) return;
             await safeFetch({ action: "audit_log", actionDesc: actionDesc, user: document.getElementById('user-role-label').innerText });
         }
 
@@ -726,53 +801,77 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
 
         async function submitForm(type) {
             showToast("⏳ جاري الحفظ والأرشفة...");
-            let payload = { action: "staff_entry", entryType: type };
-            let formId = type === 'outgoing' ? 'outgoing-form' : (type === 'incoming' ? 'incoming-form' : 'local-form');
-            let form = document.getElementById(formId);
-
-            if (type === 'outgoing') {
-                payload.name = document.getElementById('out-name').value;
-                payload.phone = document.getElementById('out-phone').value;
-                payload.ministry = document.getElementById('out-ministry').value;
-                payload.bookNum = document.getElementById('out-num').value;
-                payload.bookDate = document.getElementById('out-date').value;
-                payload.identifier = document.getElementById('out-identifier').value;
-                payload.subject = document.getElementById('out-subject').value;
-            } else if (type === 'incoming') {
-                payload.name = document.getElementById('in-name').value;
-                payload.ministry = document.getElementById('in-ministry').value;
-                payload.bookNum = document.getElementById('in-num').value;
-                payload.bookDate = document.getElementById('in-date').value;
-                payload.margin = document.getElementById('in-margin').value;
-                payload.subject = document.getElementById('in-subject').value;
-            } else if (type === 'local_letter') {
-                payload.name = document.getElementById('l-name').value;
-                payload.phone = document.getElementById('l-phone').value;
-                payload.entity = document.getElementById('l-entity').value;
-                payload.subject = document.getElementById('l-subject').value;
+            let payload={action:"staff_entry",entryType:type};
+            let formId=type==='outgoing'?'outgoing-form':(type==='incoming'?'incoming-form':'local-form');
+            let form=document.getElementById(formId),fileInput=form.querySelector('input[type="file"]');
+            const selectedFiles=fileInput?Array.from(fileInput.files||[]):[];
+            if(type==='outgoing'){
+              payload.name=document.getElementById('out-name').value;payload.phone=document.getElementById('out-phone').value;payload.ministry=document.getElementById('out-ministry').value;payload.bookNum=document.getElementById('out-num').value;payload.bookDate=document.getElementById('out-date').value;payload.identifier=document.getElementById('out-identifier').value;payload.subject=document.getElementById('out-subject').value;
+            }else if(type==='incoming'){
+              payload.name=document.getElementById('in-name').value;payload.ministry=document.getElementById('in-ministry').value;payload.bookNum=document.getElementById('in-num').value;payload.bookDate=document.getElementById('in-date').value;payload.margin=document.getElementById('in-margin').value;payload.subject=document.getElementById('in-subject').value;
+            }else if(type==='local_letter'){
+              payload.name=document.getElementById('l-name').value;payload.phone=document.getElementById('l-phone').value;payload.entity=document.getElementById('l-entity').value;payload.subject=document.getElementById('l-subject').value;
             }
-
-            let fileInput = form.querySelector('input[type="file"]');
-            if (fileInput && fileInput.files[0]) {
-                try {
-                    showToast("⏳ جاري تجهيز الصورة...");
-                    payload.imageBase64 = await getBase64(fileInput.files[0]);
-                    payload.imageName = fileInput.files[0].name;
-                } catch (error) {
-                    showToast(error && error.message ? error.message : 'تعذرت معالجة الصورة.');
-                    return;
-                }
-            }
-
-            let res = await safeFetch(payload);
-            if (res && res.result === "success") {
-                showToast(res.linkNotice ? "⚠️ "+res.linkNotice : "✅ تم الحفظ بنجاح وتوثيق القيد");
-                logAuditAction(`إضافة قيد جديد: ${payload.name}`);
-                form.reset();
-                loadArchive();
-            } else { showToast("❌ حدث خطأ أثناء الحفظ"); }
+            for(const f of selectedFiles){if(f.size>10*1024*1024){showToast('حجم الملف '+f.name+' يتجاوز 10 ميغابايت');return;}if(!(f.type==='application/pdf'||/^image\/(jpeg|png|webp)$/i.test(f.type))){showToast('نوع الملف غير مدعوم: '+f.name);return;}}
+            const res=await safeFetch(payload);
+            if(res&&res.result==='success'){
+              let uploadInfo={done:0,failed:[]};
+              if(selectedFiles.length){showToast('⏳ تم تسجيل الكتاب؛ جاري رفع المخاطبة والمرفقات...');uploadInfo=await uploadFilesToRecord(res.reqId,type==='local_letter'?'localLetters':type,selectedFiles);}
+              const msg=res.linkNotice?'⚠️ '+res.linkNotice:(uploadInfo.failed.length?'تم حفظ الكتاب، لكن تعذر رفع بعض المرفقات':'✅ تم الحفظ بنجاح وتوثيق القيد');
+              showToast(msg+(selectedFiles.length?' — مرفقات ناجحة: '+uploadInfo.done:''));
+              logAuditAction('إضافة قيد جديد: '+payload.name);form.reset();await loadArchive();
+              if(uploadInfo.failed.length)alert('تعذر رفع الملفات التالية، أعد إرفاقها من الأرشيف:\n'+uploadInfo.failed.join('\n'));
+            }else showToast('❌ '+((res&&res.message)||'حدث خطأ أثناء الحفظ'));
         }
 
+
+        async function saveMembersBulk(){
+          const bookType=document.getElementById('members-book-type').value,bookNum=document.getElementById('members-book-num').value.trim(),bookDate=document.getElementById('members-book-date').value,raw=document.getElementById('members-paste-lines').value.trim();
+          if(!bookNum||!bookDate||!raw){showToast('أدخل نوع الكتاب ورقمه وتاريخه وقائمة الأسماء');return;}
+          const members=raw.split(/\r?\n/).map(line=>line.trim()).filter(Boolean).map(line=>{const parts=line.includes('\t')?line.split('\t'):line.split('|');return {name:(parts[0]||'').trim(),phone:(parts[1]||'').trim(),university:(parts[2]||'').trim(),college:(parts[3]||'').trim(),department:(parts[4]||'').trim(),stage:(parts[5]||'').trim(),identifier:(parts[6]||'').trim()};}).filter(x=>x.name);
+          if(!members.length){showToast('لم أتعرف على أسماء في القائمة');return;}
+          if(members.length>500){showToast('الحد الأقصى 500 اسم في الدفعة الواحدة');return;}
+          const r=await safeFetch({action:'members_bulk_add',bookType,bookNum,bookDate,members});
+          if(r&&r.result==='success'){showToast('تمت إضافة '+r.inserted+' اسم، وتجاوز '+r.duplicates+' مكرر');document.getElementById('members-paste-lines').value='';await loadArchive();}
+          else showToast((r&&r.message)||'تعذرت إضافة الأسماء');
+        }
+        const STAFF_SECTIONS=[['outgoing','الصادر'],['incoming','الوارد'],['badges','الباجات'],['local','الكتب المحلية'],['media','الإعلام'],['app','طلبات المواطنين'],['audit','الرقابة']];
+        const STAFF_CAPS=[['write_outgoing','تسجيل وتعديل الصادر'],['write_incoming','تسجيل وتعديل الوارد'],['write_badges','إصدار الباجات'],['write_local','تسجيل الكتب المحلية'],['upload_outgoing','إرفاق مستندات الصادر'],['upload_incoming','إرفاق مستندات الوارد'],['upload_local','إرفاق مستندات المحلية'],['deliver','تأشير التسليم'],['badge_manage','فحص التكرار وإلغاء/إضافة الباج الورقي'],['badge_reprint','إعادة طباعة الباج'],['members_outgoing','إضافة أسماء لكتب الصادر'],['members_incoming','إضافة أسماء لكتب الوارد'],['audit','تسجيل أحداث الرقابة'],['correspondence_manage','إدارة ربط الصادر والوارد'],['manage_settings','إدارة الصلاحيات']];
+        async function loadStaffSettings(){
+          if(currentUserRole!=='admin')return;
+          const box=document.getElementById('staff-settings-container');box.innerHTML='<p>جاري تحميل الصلاحيات...</p>';
+          const r=await safeFetch({action:'staff_settings_get'});if(!r||r.result!=='success'||!Array.isArray(r.roles)){box.innerHTML='<p style="color:#b91c1c">تعذر قراءة إعدادات الصلاحيات.</p>';return;}
+          staffSettingsCache=r.roles;
+          document.getElementById('custom-role-sections').innerHTML=STAFF_SECTIONS.map(([key,label])=>`<label style="font-size:12px"><input type="checkbox" class="custom-section" value="${key}"> ${label}</label>`).join('');
+          document.getElementById('custom-role-caps').innerHTML=STAFF_CAPS.filter(([key])=>key!=='manage_settings').map(([key,label])=>`<label style="font-size:12px"><input type="checkbox" class="custom-cap" value="${key}"> ${label}</label>`).join('');
+          box.innerHTML=r.roles.map(role=>`<section class="staff-role-card" data-role="${escapeHtml(role.role)}" style="border:1px solid #dbe4ee;border-radius:13px;padding:15px;margin:12px 0;background:#fbfcfe">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><strong>${escapeHtml(role.title)}</strong><label style="font-size:12px"><input type="checkbox" class="role-active" ${role.active?'checked':''} ${role.role==='admin'?'disabled':''}> مفعّلة</label></div>
+            <div class="form-group" style="margin-top:12px"><label>تغيير الرقم السري — اتركه فارغاً للإبقاء على الحالي</label><input type="password" class="form-control role-new-pin" maxlength="32" autocomplete="new-password" placeholder="رقم سري جديد"></div>
+            <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:800;color:var(--primary)">الأقسام والصلاحيات المتاحة</summary>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px"><strong style="grid-column:1/-1">الأقسام التي يمكن الاطلاع عليها</strong>${STAFF_SECTIONS.map(([key,label])=>`<label style="font-size:12px"><input type="checkbox" class="role-section" value="${key}" ${role.sections.includes(key)?'checked':''}> ${label}</label>`).join('')}
+              <strong style="grid-column:1/-1;margin-top:8px">الإجراءات المسموحة</strong>${STAFF_CAPS.map(([key,label])=>`<label style="font-size:12px"><input type="checkbox" class="role-cap" value="${key}" ${role.capabilities.includes('*')||role.capabilities.includes(key)?'checked':''} ${role.role==='admin'?'disabled':''}> ${label}</label>`).join('')}</div></details></section>`).join('');
+        }
+        function addCustomRoleToSettings(){
+          if(currentUserRole!=='admin')return;
+          const title=document.getElementById('custom-role-title').value.trim(),pin=document.getElementById('custom-role-pin').value.trim();
+          if(!title||pin.length<4){showToast('اكتب اسم الصلاحية ورقماً سرياً من 4 خانات على الأقل');return;}
+          const role='custom_'+Date.now().toString(36).replace(/[^a-z0-9]/g,'');
+          const sections=Array.from(document.querySelectorAll('.custom-section:checked')).map(x=>x.value);
+          const capabilities=Array.from(document.querySelectorAll('.custom-cap:checked')).map(x=>x.value);
+          staffSettingsCache.push({role,title,active:true,sections,capabilities,newPin:pin});
+          const card=document.createElement('section');card.className='staff-role-card';card.dataset.role=role;card.style.cssText='border:1px solid #b7d8ce;border-radius:13px;padding:15px;margin:12px 0;background:#f0faf5';
+          card.innerHTML=`<div style="display:flex;justify-content:space-between"><strong>${escapeHtml(title)} (جديدة — لم تُحفظ بعد)</strong><label><input type="checkbox" class="role-active" checked> مفعّلة</label></div><div class="form-group" style="margin-top:12px"><label>الرقم السري</label><input type="password" class="form-control role-new-pin" value="${escapeHtml(pin)}"></div><div style="font-size:12px;margin-top:8px">الأقسام: ${escapeHtml(sections.join('، ')||'لا يوجد')}<br>الإجراءات: ${escapeHtml(capabilities.join('، ')||'اطلاع فقط')}</div><input type="hidden" class="role-custom-sections" value="${escapeHtml(JSON.stringify(sections))}"><input type="hidden" class="role-custom-caps" value="${escapeHtml(JSON.stringify(capabilities))}"></section>`;
+          document.getElementById('staff-settings-container').appendChild(card);
+          document.getElementById('custom-role-title').value='';document.getElementById('custom-role-pin').value='';document.querySelectorAll('.custom-section,.custom-cap').forEach(x=>x.checked=false);
+          showToast('أُضيفت الصلاحية إلى قائمة الحفظ؛ اضغط حفظ الإعدادات لاعتمادها');
+        }
+        async function saveStaffSettings(){
+          if(currentUserRole!=='admin'){showToast('إعدادات الإدارة للمدير العام فقط');return;}
+          const roles=Array.from(document.querySelectorAll('.staff-role-card')).map(card=>({role:card.dataset.role,active:card.querySelector('.role-active').checked,newPin:card.querySelector('.role-new-pin').value.trim(),sections:card.querySelector('.role-custom-sections')?JSON.parse(card.querySelector('.role-custom-sections').value):Array.from(card.querySelectorAll('.role-section:checked')).map(x=>x.value),capabilities:card.querySelector('.role-custom-caps')?JSON.parse(card.querySelector('.role-custom-caps').value):Array.from(card.querySelectorAll('.role-cap:checked')).map(x=>x.value)}));
+          const r=await safeFetch({action:'staff_settings_save',roles});
+          if(r&&r.result==='success'){showToast('تم حفظ الصلاحيات وكلمات المرور بنجاح');loadStaffSettings();}
+          else showToast((r&&r.message)||'تعذر حفظ الإعدادات');
+        }
 
         async function diagnoseCorrespondenceLinks() {
             if(currentUserRole!=='admin'){showToast('هذا الفحص للمدير فقط');return;}
@@ -1064,6 +1163,9 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
                     if(!archiveData.localLetters) archiveData.localLetters = [];
                     if(!archiveData.audit) archiveData.audit = [];
                     if(!archiveData.appRequests) archiveData.appRequests = [];
+                    archiveData.outgoing.forEach(x=>{if(!x.attachments)x.attachments=x.imageUrl?[{type:'مرفق سابق',name:'الصورة القديمة',url:x.imageUrl}]:[];if(!x.members)x.members=[];});
+                    archiveData.incoming.forEach(x=>{if(!x.attachments)x.attachments=x.imageUrl?[{type:'مرفق سابق',name:'الصورة القديمة',url:x.imageUrl}]:[];if(!x.members)x.members=[];});
+                    archiveData.localLetters.forEach(x=>{if(!x.attachments)x.attachments=x.imageUrl?[{type:'مرفق سابق',name:'الصورة القديمة',url:x.imageUrl}]:[];});
                     if(!archiveData.correspondence) archiveData.correspondence = null;
                     updateTopStats();
                     renderCurrentArchive();
@@ -1101,28 +1203,54 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
             }
         }
 
-        // تمرير رقم السطر (rowIndex) بدل الـ ID
-        function triggerImageUpload(rowIndex, viewType) {
-            currentUploadRowIndex = rowIndex;
-            currentUploadViewType = viewType;
-            document.getElementById('global-file-upload').click();
+        // المرفقات الجديدة ترتبط بكود السجل الثابت لا برقم الصف الذي قد يتغير.
+        function triggerImageUpload(recordId, viewType) {
+            currentUploadRecordId=String(recordId||'');currentUploadViewType=viewType;
+            const input=document.getElementById('global-file-upload');input.value='';input.click();
         }
-        
-        document.getElementById('global-file-upload').addEventListener('change', async function(e) {
-            if(e.target.files[0]) {
-                showToast("⏳ جاري ضغط ورفع الصورة... (يرجى الانتظار)");
-                let base64 = await getBase64(e.target.files[0]);
-                
-                let res = await safeFetch({ action: "upload_archive_image", rowIndex: currentUploadRowIndex, sheetType: currentUploadViewType, imageBase64: base64, imageName: e.target.files[0].name });
-                if(res && res.result === "success") {
-                    showToast("✅ تم رفع الصورة وتحديث الأرشيف بنجاح");
-                    logAuditAction("إرفاق صورة جديدة في الأرشيف");
-                    loadArchive(); 
-                } else { showToast("❌ فشل الرفع. حاول مرة أخرى."); }
-                e.target.value = "";
-            }
+        document.getElementById('global-file-upload').addEventListener('change',async function(e){
+          const files=Array.from(e.target.files||[]);if(!files.length)return;
+          const result=await uploadFilesToRecord(currentUploadRecordId,currentUploadViewType,files);
+          if(result.failed.length)showToast('تم رفع '+result.done+' وفشل '+result.failed.length+' مرفق');else showToast('✅ تم رفع '+result.done+' مرفق بنجاح');
+          if(result.failed.length)alert('تعذر رفع:\n'+result.failed.join('\n'));
+          logAuditAction('إرفاق ملفات جديدة في الأرشيف');e.target.value='';await loadArchive();
         });
-        
+        function attachmentCell(item,viewType){
+          const files=Array.isArray(item.attachments)?item.attachments:[];
+          const view=files.map((f,i)=>`<button class="action-btn btn-view" style="margin:2px" onclick="viewImage(decodeURIComponent('${encodeURIComponent(f.url||'')}'))"><i class="fas fa-file-pdf"></i> ${escapeHtml(f.type||('مرفق '+(i+1)))}</button>`).join('');
+          const cap=viewType==='outgoing'?'upload_outgoing':viewType==='incoming'?'upload_incoming':'upload_local';
+          const upload=canDo(cap)?`<button class="action-btn btn-upload" onclick="triggerImageUpload(decodeURIComponent('${encodeURIComponent(item.id||'')}'),'${viewType}')"><i class="fas fa-plus"></i> إضافة مرفق</button>`:'';
+          return (view||'<small style="color:#94a3b8">لا توجد مرفقات</small>')+upload;
+        }
+        function showBookMembers(item,bookType){
+          const members=Array.isArray(item.members)?item.members:[];
+          if(!members.length){showToast('لا توجد أسماء مشمولة مسجلة لهذا الكتاب');return;}
+          const html='<div style="display:grid;gap:9px">'+members.map((m,i)=>`<div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px"><strong>${i+1}. ${escapeHtml(m.name)}</strong><div style="font-size:12px;color:#64748b">الهاتف: ${escapeHtml(m.phone||'—')} | الجامعة: ${escapeHtml(m.university||'—')}<br>الكلية: ${escapeHtml(m.college||'—')} | القسم: ${escapeHtml(m.department||'—')} | المرحلة: ${escapeHtml(m.stage||'—')}<br>المعرّف: ${escapeHtml(m.identifier||'—')} | التسلسل الزمني: ${escapeHtml(m.sequence||'—')}</div></div>`).join('')+'</div>';
+          document.getElementById('members-modal-content').innerHTML=html;document.getElementById('members-modal').style.display='flex';
+        }
+
+        function openLinkReview(incomingId){
+          if(!canDo('correspondence_manage')){showToast('اختيار الربط متاح للمدير المخول فقط');return;}
+          const item=(archiveData.incoming||[]).find(x=>String(x.id)===String(incomingId));
+          if(!item){showToast('سجل الوارد غير موجود في العرض الحالي');return;}
+          const candidates=Array.isArray(item.reviewCandidates)?item.reviewCandidates:[];
+          if(!candidates.length){showToast('لا توجد كتب صادرة مرشحة؛ حدّث فحص الربط أولاً');return;}
+          const escId=encodeURIComponent(String(item.id||''));
+          const html=`<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:13px;margin-bottom:14px"><strong>الوارد رقم ${escapeHtml(item.bookNum||'—')}</strong> — ${escapeHtml(formatDateSafe(item.bookDate))}<div style="font-size:12px;color:#475569;margin-top:5px">الاسم: ${escapeHtml(item.name||'—')}<br>الموضوع: ${escapeHtml(item.subject||'—')}</div></div><div style="display:grid;gap:10px">${candidates.map((c,i)=>`<div style="border:1px solid #dbe4ee;border-radius:12px;padding:13px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><strong>${i+1}. صادر رقم ${escapeHtml(c.bookNum||'—')}</strong><span class="badge badge-out">تشابه الموضوع ${escapeHtml(c.score)}%</span></div><div style="font-size:12px;color:#475569;margin:7px 0">الاسم: ${escapeHtml(c.name||'—')}<br>التاريخ: ${escapeHtml(formatDateSafe(c.date))}<br>الموضوع: ${escapeHtml(c.subject||'—')}<br><small>كود السجل: ${escapeHtml(c.code||'—')}</small></div><button class="action-btn btn-view" ${c.code?`onclick="chooseOutgoingLink(decodeURIComponent('${escId}'),decodeURIComponent('${encodeURIComponent(String(c.code))}'))"`: 'disabled'}><i class="fas fa-link"></i> ربط بهذا الصادر</button></div>`).join('')}</div>`;
+          document.getElementById('link-review-modal-content').innerHTML=html;
+          document.getElementById('link-review-modal').style.display='flex';
+        }
+        async function chooseOutgoingLink(incomingId,outgoingId){
+          if(!canDo('correspondence_manage')){showToast('ليس لديك صلاحية تعديل الربط');return;}
+          if(!confirm('تأكيد ربط كتاب الوارد بكتاب الصادر المحدد؟'))return;
+          const result=await safeFetch({action:'correspondence_link_manual',incomingCode:incomingId,outgoingCode:outgoingId});
+          if(result&&result.result==='success'){
+            document.getElementById('link-review-modal').style.display='none';
+            showToast('✅ تم حفظ الربط اليدوي');
+            await loadArchive();
+          }else showToast((result&&result.message)||'تعذر حفظ الربط؛ حدّث الأرشيف وحاول مجدداً');
+        }
+
         function viewImage(url) {
             try { const parsed = new URL(url, window.location.href); if (parsed.protocol !== 'https:' || !/(^|\.)google\.com$|(^|\.)googleusercontent\.com$|(^|\.)drive\.google\.com$/.test(parsed.hostname)) throw new Error('رابط غير مسموح'); window.open(parsed.href, '_blank', 'noopener,noreferrer'); }
             catch (e) { showToast('رابط المرفق غير صالح أو غير مسموح.'); }
@@ -1138,8 +1266,8 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
             const selectedLinkFilter=document.getElementById('correspondence-filter')?.value||'all';
 
             if (currentArchiveView === "outgoing") {
-                thead.innerHTML = `<tr><th>الاسم الكامل</th><th>الهاتف</th><th>الجهة</th><th>رقم وتاريخ</th><th>الموضوع</th><th>حالة الكتاب</th><th>المرفقات</th></tr>`;
-                archiveData.outgoing.filter(i => (i.name+" "+i.ministry+" "+(i.bookNum||'')+" "+(i.id||'')).toLowerCase().includes(q))
+                thead.innerHTML = `<tr><th>التسلسل</th><th>الاسم الكامل</th><th>الهاتف</th><th>الجهة</th><th>رقم وتاريخ</th><th>الموضوع</th><th>المعرّف</th><th>الأسماء المشمولة</th><th>حالة الكتاب</th><th>المرفقات</th></tr>`;
+                archiveData.outgoing.filter(i => (i.name+" "+i.ministry+" "+(i.bookNum||'')+" "+(i.id||'')+" "+(i.identifier||'')+" "+(i.members||[]).map(m=>m.name).join(' ')).toLowerCase().includes(q))
                   .filter(i=>selectedLinkFilter==='all'||(selectedLinkFilter==='linked'?!!String(i.linkedIncomingIds||'').trim():!String(i.linkedIncomingIds||'').trim()))
                   .forEach(item => {
                     let dateStr = formatDateSafe(item.bookDate);
@@ -1148,28 +1276,28 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
                     const linkLabel=verified?'✅ وصلت الإجابة':(item.linkStatus||'⏳ بانتظار الوارد');
                     
                     // تمرير item.rowIndex حصراً
-                    let imgBtn = `<button class="action-btn btn-upload" onclick="triggerImageUpload('${item.rowIndex}', 'outgoing')"><i class="fas fa-plus"></i> إرفاق</button>`;
-                    if(item.imageUrl && item.imageUrl !== "") imgBtn = `<button class="action-btn btn-view" onclick="viewImage(decodeURIComponent('${encodeURIComponent(item.imageUrl || '')}'))"><i class="fas fa-image"></i> عرض</button>`;
-                    
-                    html += `<tr><td><strong>${escapeHtml(item.name)}</strong></td><td dir="ltr">${escapeHtml(item.phone || '-')}</td><td>${escapeHtml(item.ministry)}</td><td>رقم: ${escapeHtml(item.bookNum)}<br><small>${dateStr}</small><br><small style="color:#64748b">كود: ${escapeHtml(item.id||'')}</small></td><td style="max-width:200px;">${escapeHtml(item.subject)}</td><td><span class="badge ${cl}">${escapeHtml(linkLabel)}</span>${verified?`<small style="display:block;color:#64748b;margin-top:5px">الوارد المرتبط: ${escapeHtml(item.linkedIncomingIds||'')}</small>`:''}</td><td>${imgBtn}</td></tr>`;
+                    const membersBtn=`<button class="action-btn" onclick="showBookMembers(archiveData.outgoing.find(x=>String(x.id)===decodeURIComponent('${encodeURIComponent(String(item.id||''))}')),'outgoing')"><i class="fas fa-users"></i> ${item.members.length||0} أسماء</button>`;
+                    const sequence=item.timelineSequence?'#'+escapeHtml(item.timelineSequence):'—';
+                    html += `<tr><td><strong>${sequence}</strong></td><td><strong>${escapeHtml(item.name)}</strong></td><td dir="ltr">${escapeHtml(item.phone || '-')}</td><td>${escapeHtml(item.ministry)}</td><td>رقم: ${escapeHtml(item.bookNum)}<br><small>${dateStr}</small><br><small style="color:#64748b">كود: ${escapeHtml(item.id||'')}</small></td><td style="max-width:200px;">${escapeHtml(item.subject)}</td><td>${escapeHtml(item.identifier||'—')}</td><td>${membersBtn}</td><td><span class="badge ${cl}">${escapeHtml(linkLabel)}</span>${verified?`<small style="display:block;color:#64748b;margin-top:5px">مرتبط بالوارد — التسلسل حسب تاريخ الكتاب</small>`:''}</td><td>${attachmentCell(item,'outgoing')}</td></tr>`;
                 });
             } else if (currentArchiveView === "incoming") {
-                thead.innerHTML = `<tr><th>الاسم</th><th>الجهة</th><th>الموضوع</th><th>هامش الوزير أو الجهة</th><th>الربط حسب الاسم</th><th>حالة الكتاب</th><th>المرفقات</th><th>إجراء التسليم</th></tr>`;
-                archiveData.incoming.filter(i => (i.name+" "+i.ministry).toLowerCase().includes(q)).forEach(item => {
-                    let cl = item.linkedOutgoingCode ? 'badge-done' : (String(item.linkStatus||'').includes('مكرر')?'badge-wait':'badge-out');
-                    let imgBtn = `<button class="action-btn btn-upload" onclick="triggerImageUpload('${item.rowIndex}', 'incoming')"><i class="fas fa-plus"></i> إرفاق</button>`;
-                    if(item.imageUrl && item.imageUrl !== "") imgBtn = `<button class="action-btn btn-view" onclick="viewImage(decodeURIComponent('${encodeURIComponent(item.imageUrl || '')}'))"><i class="fas fa-image"></i> عرض</button>`;
-                    const matchDisplay=item.linkedOutgoingCode ? '✅ '+escapeHtml(item.linkedOutgoingCode) : '—';
-                    let deliveryBtn = `<button class="action-btn btn-deliver" onclick="markAsDelivered('${item.rowIndex}', decodeURIComponent('${encodeURIComponent(item.name || '')}'))"><i class="fas fa-handshake"></i> تأشير التسليم</button>`;
+                thead.innerHTML = `<tr><th>التسلسل</th><th>الاسم</th><th>الجهة</th><th>رقم وتاريخ الوارد</th><th>الموضوع</th><th>هامش الوزير أو الجهة</th><th>الأسماء المشمولة</th><th>الربط حسب الاسم والموضوع</th><th>حالة الكتاب</th><th>المرفقات</th><th>إجراء التسليم</th></tr>`;
+                archiveData.incoming.filter(i => (i.name+" "+i.ministry+" "+(i.bookNum||'')+" "+(i.members||[]).map(m=>m.name).join(' ')).toLowerCase().includes(q)).forEach(item => {
+                    const hasReviewCandidates=(item.reviewCandidates||[]).length>0;
+                    let cl = hasReviewCandidates ? 'badge-wait' : (item.linkedOutgoingCode ? 'badge-done' : (String(item.linkStatus||'').includes('مكرر')?'badge-wait':'badge-out'));
+                    const matchDisplay=canDo('correspondence_manage') && hasReviewCandidates ? `<button class="action-btn btn-upload" onclick="openLinkReview(decodeURIComponent('${encodeURIComponent(String(item.id||''))}'))"><i class="fas fa-list-check"></i> مراجعة المرشحين (${item.reviewCandidates.length})</button>` : (item.linkedOutgoingCode && !hasReviewCandidates ? '✅ مرتبط بالصادر' : 'يحتاج مراجعة');
+                    const linkStatusLabel=hasReviewCandidates&&item.linkedOutgoingCode?'⚠ الربط السابق يحتاج مراجعة':(item.linkStatus||'قيد المطابقة');
+                    const membersBtn=`<button class="action-btn" onclick="showBookMembers(archiveData.incoming.find(x=>String(x.id)===decodeURIComponent('${encodeURIComponent(String(item.id||''))}')),'incoming')"><i class="fas fa-users"></i> ${item.members.length||0} أسماء</button>`;
+                    let deliveryBtn = canDo('deliver') ? `<button class="action-btn btn-deliver" onclick="markAsDelivered('${item.rowIndex}', decodeURIComponent('${encodeURIComponent(item.name || '')}'))"><i class="fas fa-handshake"></i> تأشير التسليم</button>` : '<small style="color:#64748b">اطلاع فقط</small>';
                     if(item.deliveryDate) deliveryBtn = `<span style="color:var(--green); font-weight:bold; font-size:12px;"><i class="fas fa-check-circle"></i> تم التسليم<br>${escapeHtml(item.deliveryDate)}</span>`;
-                    html += `<tr><td><strong>${escapeHtml(item.name)}</strong></td><td>${escapeHtml(item.ministry)}</td><td style="max-width:200px;">${escapeHtml(item.subject)}</td><td style="min-width:180px;max-width:260px;white-space:normal;">${escapeHtml(item.margin || '—')}</td><td><small>${matchDisplay}</small></td><td><span class="badge ${cl}">${escapeHtml(item.linkStatus||'قيد المطابقة')}</span></td><td>${imgBtn}</td><td>${deliveryBtn}</td></tr>`;
+                    html += `<tr><td><strong>${item.timelineSequence?'#'+escapeHtml(item.timelineSequence):'—'}</strong></td><td><strong>${escapeHtml(item.name)}</strong></td><td>${escapeHtml(item.ministry)}</td><td>رقم: ${escapeHtml(item.bookNum||'—')}<br>${escapeHtml(formatDateSafe(item.bookDate))}</td><td style="max-width:200px;">${escapeHtml(item.subject)}</td><td style="min-width:180px;max-width:260px;white-space:normal;">${escapeHtml(item.margin || '—')}</td><td>${membersBtn}</td><td>${matchDisplay}</td><td><span class="badge ${cl}">${escapeHtml(linkStatusLabel)}</span></td><td>${attachmentCell(item,'incoming')}</td><td>${deliveryBtn}</td></tr>`;
                 });
             } else if (currentArchiveView === "delivered") {
                 thead.innerHTML = `<tr><th>الاسم</th><th>الجهة</th><th>الموضوع</th><th>تاريخ التسليم</th></tr>`;
                 archiveData.delivered.filter(i => (i.name+" "+i.ministry).toLowerCase().includes(q)).forEach(item => {
                     html += `<tr><td><strong>${escapeHtml(item.name)}</strong></td><td>${escapeHtml(item.ministry)}</td><td style="max-width:250px;">${escapeHtml(item.subject)}</td><td><span style="color:var(--green); font-weight:900;"><i class="fas fa-check-double"></i> ${escapeHtml(item.deliveryDate)}</span></td></tr>`;
                 });
-            } else if (currentArchiveView === "badges" && (currentUserRole === "admin" || currentUserRole === "badges")) {
+            } else if (currentArchiveView === "badges" && canAccessSection("badges")) {
                 thead.innerHTML = `<tr><th>صاحب الباج</th><th>الهاتف</th><th>نوع ومكان العمل</th><th>عنوان السكن الكامل</th><th>نوع الباج</th><th>تفاصيل العجلة</th><th>العدد والمعرّف</th><th>تاريخ الإصدار</th><th>الحالة</th><th>الإجراءات</th></tr>`;
                 archiveData.badges.filter(i => (i.name+" "+i.carType+" "+(i.phone||"")+" "+(i.workDetails||"")+" "+(i.residenceAddress||"")+" "+(i.badgeType||"")+" "+(i.plateNum||"")).toLowerCase().includes(q)).forEach(item => {
                     let carInfo = `${escapeHtml(item.carType)} - ${escapeHtml(item.color || '')}`;
@@ -1184,22 +1312,19 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
                         : item.source === "أرشفة ورقية سابقة" ? `<span class="badge badge-wait">أرشفة ورقية — غير معتمد إلكترونياً</span>`
                         : `<span class="badge badge-done">فعال</span>`;
                     let qrBtn = item.source === "أرشفة ورقية سابقة" ? `<span style="color:#64748b;font-size:11px">لا يوجد QR معتمد</span>` : `<button class="action-btn btn-qr" onclick="showArchiveBarcode('${encodeURIComponent(item.id || '')}', '${encodeURIComponent(item.name || '')}', '${encodeURIComponent(carInfo)}', '${encodeURIComponent(plateInfo)}', '${encodeURIComponent(item.badgeDate || '')}')"><i class="fas fa-qrcode"></i> عرض الباركود</button>`;
-                    let reprintBtn = item.status !== "ملغى" && item.source !== "أرشفة ورقية سابقة"
+                    let reprintBtn = canDo('badge_reprint') && item.status !== "ملغى" && item.source !== "أرشفة ورقية سابقة"
                       ? `<button class="action-btn" style="color:#205c7d;border-color:#c7def0;background:#eef7fc" onclick="badgeReprint(decodeURIComponent('${encodeURIComponent(item.id||'')}'))"><i class="fas fa-print"></i> إعادة طباعة</button>` : '';
                     let printLabel = item.printStatus ? `<small style="display:block;color:#64748b;margin-top:4px">${escapeHtml(item.printStatus)}</small>` : '';
-                    let revokeBtn = item.status !== "ملغى" ? `<button class="action-btn" style="color:#ef4444; border-color:#ef4444; background:#fef2f2;" onclick="revokeBadge('${item.rowIndex}', decodeURIComponent('${encodeURIComponent(item.name || '')}'))"><i class="fas fa-ban"></i> إلغاء الباج</button>` : '';
+                    let revokeBtn = canDo('badge_manage') && item.status !== "ملغى" ? `<button class="action-btn" style="color:#ef4444; border-color:#ef4444; background:#fef2f2;" onclick="revokeBadge('${item.rowIndex}', decodeURIComponent('${encodeURIComponent(item.name || '')}'))"><i class="fas fa-ban"></i> إلغاء الباج</button>` : '';
 
                     html += `<tr><td><strong>${escapeHtml(item.name)}</strong></td><td dir="ltr">${escapeHtml(item.phone||'—')}</td><td style="min-width:160px;max-width:250px;white-space:normal;overflow-wrap:anywhere">${escapeHtml(item.workDetails||'—')}</td><td style="min-width:190px;max-width:330px;white-space:normal;overflow-wrap:anywhere">${escapeHtml(item.residenceAddress||'—')}</td><td>${badgeKindCell}</td><td>${carInfo}<br><small dir="ltr">${plateInfo}</small></td><td>العدد: <b>${escapeHtml(item.count||'—')}</b><br><small>المعرّف: ${escapeHtml(item.identifier||'—')}</small></td><td>${dateStr}</td><td>${statusLabel}${printLabel}</td><td>${qrBtn} ${reprintBtn} ${revokeBtn}</td></tr>`;
                 });
-            } else if (currentArchiveView === "localLetters" && currentUserRole === "admin") {
+            } else if (currentArchiveView === "localLetters" && canAccessSection("local")) {
                 thead.innerHTML = `<tr><th>الاسم</th><th>الهاتف</th><th>الجهة</th><th>الموضوع</th><th>المرفقات</th></tr>`;
                 archiveData.localLetters.filter(i => (i.name+" "+i.entity).toLowerCase().includes(q)).forEach(item => {
-                    let imgBtn = `<button class="action-btn btn-upload" onclick="triggerImageUpload('${item.rowIndex}', 'localLetters')"><i class="fas fa-plus"></i> إرفاق</button>`;
-                    if(item.imageUrl && item.imageUrl !== "") imgBtn = `<button class="action-btn btn-view" onclick="viewImage(decodeURIComponent('${encodeURIComponent(item.imageUrl || '')}'))"><i class="fas fa-image"></i> عرض</button>`;
-                    
-                    html += `<tr><td><strong>${escapeHtml(item.name)}</strong></td><td dir="ltr">${escapeHtml(item.phone || '-')}</td><td><strong style="color:var(--teal);">${escapeHtml(item.entity)}</strong></td><td style="max-width:200px;">${escapeHtml(item.subject)}</td><td>${imgBtn}</td></tr>`;
+                    html += `<tr><td><strong>${escapeHtml(item.name)}</strong></td><td dir="ltr">${escapeHtml(item.phone || '-')}</td><td><strong style="color:var(--teal);">${escapeHtml(item.entity)}</strong></td><td style="max-width:200px;">${escapeHtml(item.subject)}</td><td>${attachmentCell(item,'localLetters')}</td></tr>`;
                 });
-            } else if (currentArchiveView === "app" && currentUserRole === "admin") {
+            } else if (currentArchiveView === "app" && canAccessSection("app")) {
                 thead.innerHTML = `<tr><th>رقم الطلب</th><th>اسم المواطن</th><th>الهاتف</th><th>المحافظة / القضاء</th><th>الجهة</th><th>تفاصيل الطلب</th><th>تاريخ التقديم</th><th>الحالة</th><th>الإجراء</th></tr>`;
                 archiveData.appRequests.filter(i => (String(i.name || "") + " " + String(i.id || "") + " " + String(i.ministry || "") + " " + String(i.subject || "")).toLowerCase().includes(q)).forEach(item => {
                     const isPrinted = /تمت الطباعة|تم الارسال|ارسال الكتاب/i.test(String(item.status || ""));
@@ -1211,7 +1336,7 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
                       : `<button class="action-btn btn-deliver" onclick="markRequestPrinted('${item.rowIndex}', decodeURIComponent('${encodeURIComponent(item.name || '')}'))"><i class="fas fa-print"></i> تأكيد الطباعة والإرسال</button>`;
                     html += `<tr><td><strong>${escapeHtml(item.id)}</strong></td><td><strong>${escapeHtml(item.name)}</strong></td><td dir="ltr">${escapeHtml(item.phone || '—')}</td><td>${escapeHtml([item.gov, item.district].filter(Boolean).join(' / ') || '—')}</td><td>${escapeHtml(item.ministry || '—')}</td><td style="min-width:220px;max-width:360px;white-space:normal;">${escapeHtml(item.subject || '—')}</td><td>${escapeHtml(formatDateSafe(item.date) || '—')}</td><td>${statusHtml}</td><td>${actionHtml}</td></tr>`;
                 });
-            } else if (currentArchiveView === "audit" && currentUserRole === "admin") {
+            } else if (currentArchiveView === "audit" && canAccessSection("audit")) {
                 thead.innerHTML = `<tr><th>التاريخ والوقت</th><th>المستخدم</th><th>الإجراء</th></tr>`;
                 archiveData.audit.forEach(item => { html += `<tr><td style="direction:ltr; text-align:right;">${escapeHtml(item.time)}</td><td><strong style="color:var(--primary);">${escapeHtml(item.user)}</strong></td><td style="color:#ef4444; font-weight:800;">${escapeHtml(item.action)}</td></tr>`; });
             }
