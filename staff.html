@@ -380,16 +380,16 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
           <h3 class="panel-title"><i class="fas fa-users" style="color:var(--teal)"></i> إضافة أسماء مشمولة بكتاب صادر أو وارد</h3>
           <p style="color:#64748b;line-height:1.9;margin-bottom:16px">يسجل الكتاب مرة واحدة، ثم تضيف أسماء الأشخاص المشمولين به. يمكن نسخ الصفوف مباشرة من Excel أو Google Sheets ولصقها هنا، أو إدخالها على أسطر.</p>
           <div class="form-grid">
-            <div class="form-group"><label>نوع الكتاب</label><select id="members-book-type" class="form-control"><option value="outgoing">صادر</option><option value="incoming">وارد</option></select></div>
-            <div class="form-group"><label>رقم الكتاب</label><input id="members-book-num" class="form-control" maxlength="80" placeholder="رقم الصادر أو الوارد"></div>
-            <div class="form-group"><label>تاريخ الكتاب</label><input id="members-book-date" type="date" class="form-control"></div>
-            <div class="form-group full"><label>قائمة الأسماء — كل شخص بسطر وبالترتيب التالي</label>
-              <small style="display:block;color:#64748b;margin-bottom:7px">الاسم الكامل | الهاتف | الجامعة | الكلية | القسم | المرحلة | المعرّف</small>
-              <textarea id="members-paste-lines" class="form-control" rows="9" placeholder="أحمد محمد علي | 078... | جامعة الكوفة | الهندسة | مدني | الثانية | فلان&#10;زهراء كريم حسن | 077... | جامعة بغداد | القانون | عام | الثالثة | فلان"></textarea>
+            <div class="form-group"><label>نوع الكتاب</label><select id="members-book-type" class="form-control" onchange="refreshMembersBookOptions()"><option value="outgoing">صادر</option><option value="incoming">وارد</option></select></div>
+            <div class="form-group"><label>بحث عن الكتاب</label><input id="members-book-search" class="form-control" placeholder="ابحث بالاسم أو رقم الكتاب أو الموضوع" oninput="refreshMembersBookOptions()"></div>
+            <div class="form-group full"><label>اختيار الكتاب من تسلسله داخل القسم</label><select id="members-book-select" class="form-control"><option value="">حمّل الأرشيف أولاً لاختيار الكتاب</option></select><small style="color:#64748b">يُربط الاسم بكود السجل المختار مباشرة، ولا يعتمد على إدخال التاريخ يدوياً.</small></div>
+            <div class="form-group full"><label>قائمة الأسماء — كل شخص بسطر</label>
+              <small style="display:block;color:#64748b;margin-bottom:7px">الاسم أولاً، ثم حقول اختيارية بصيغة (الهاتف=... | الجهة=... | الصفة=... | الجامعة=... | الكلية=... | القسم=... | المرحلة=... | المعرّف=... | تفاصيل=...). ويمكن لصق التنسيق القديم بالفواصل العمودية أيضاً.</small>
+              <textarea id="members-paste-lines" class="form-control" rows="9" placeholder="أحمد محمد علي | الهاتف=078... | الجهة=دائرة الصحة | الصفة=مشمول بكتاب شكر&#10;زهراء كريم حسن | الجامعة=جامعة الكوفة | القسم=القانون | تفاصيل=طلب نقل"></textarea>
             </div>
           </div>
-          <button type="button" class="btn-main" onclick="saveMembersBulk()" style="background:var(--teal);color:#fff"><i class="fas fa-file-import"></i> مطابقة الكتاب وإضافة الأسماء</button>
-          <p id="members-help" style="font-size:12px;color:#64748b;margin-top:12px">تتم المطابقة برقم الكتاب وتاريخه. الأسماء المكررة في الكتاب نفسه يتم تجاوزها مع إظهار عددها.</p>
+          <button type="button" class="btn-main" onclick="saveMembersBulk()" style="background:var(--teal);color:#fff"><i class="fas fa-file-import"></i> إضافة الأسماء إلى الكتاب المحدد</button>
+          <p id="members-help" style="font-size:12px;color:#64748b;margin-top:12px">يمكن إضافة اسم واحد أو مئات الأسماء؛ جميع التفاصيل بعد الاسم اختيارية. يتم تجاوز الاسم المكرر في الكتاب نفسه.</p>
         </div>
 
         <!-- 7. إعدادات الإدارة المركزية -->
@@ -486,10 +486,18 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
         }
 
         function formatDateSafe(value) {
-            if (!value) return '';
+            if (value === null || value === undefined || value === '') return '';
+            const raw = String(value).trim();
+            const digits = raw.replace(/[٠-٩۰-۹]/g, ch => '٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(ch) < 10 ? String('٠١٢٣٤٥٦٧٨٩'.indexOf(ch)) : String('۰۱۲۳۴۵۶۷۸۹'.indexOf(ch)));
+            let m = digits.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:$|[ T])/);
+            if (m) return `${m[1]}-${String(m[2]).padStart(2,'0')}-${String(m[3]).padStart(2,'0')}`;
+            m = digits.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/);
+            if (m) return `${m[3]}-${String(m[2]).padStart(2,'0')}-${String(m[1]).padStart(2,'0')}`;
             const d = new Date(value);
             if (Number.isNaN(d.getTime())) return escapeHtml(value);
-            return d.toISOString().slice(0, 10);
+            const parts = new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Baghdad',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d);
+            const get = type => (parts.find(p=>p.type===type)||{}).value||'';
+            return `${get('year')}-${get('month')}-${get('day')}`;
         }
 
         function updateSystemClock() {
@@ -515,7 +523,7 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
                     reader.readAsDataURL(file);
                     return;
                 }
-                if (!/^image\/(jpeg|png|webp)$/i.test(file.type)) return reject(new Error('الملفات المسموحة صور JPG/PNG/WEBP أو PDF'));
+                if (!/^image\/(jpeg|jpg|png|webp)$/i.test(file.type)) return reject(new Error('الملفات المسموحة صور JPG/PNG/WEBP أو PDF'));
                 const reader = new FileReader();
                 reader.onerror = () => reject(new Error('تعذرت قراءة الصورة'));
                 reader.onload = (e) => {
@@ -551,7 +559,7 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
                 try {
                     const dataUrl = await getBase64(file);
                     const result = await safeFetch({action:'upload_archive_attachment',recordId:recordId,sheetType:sheetType,imageBase64:dataUrl,imageName:file.name,documentType:file.name});
-                    if (result && result.result === 'success') done++; else failed.push(file.name);
+                    if (result && result.result === 'success') done++; else failed.push(file.name + ' (' + ((result && result.message) || 'لم يؤكد الخادم حفظ الملف') + ')');
                 } catch (error) { failed.push(file.name + ' (' + (error.message || 'تعذر القراءة') + ')'); }
             }
             return {done,failed};
@@ -825,14 +833,33 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
         }
 
 
+        function parseMemberLine(line){
+          const parts=(line.includes('\t')?line.split('\t'):line.split('|')).map(x=>String(x||'').trim());
+          const member={name:parts.shift()||'',phone:'',university:'',college:'',department:'',stage:'',identifier:'',entity:'',inclusion:'',details:''};
+          const aliases={phone:'phone',الهاتف:'phone',تلفون:'phone',university:'university',الجامعة:'university',college:'college',الكلية:'college',department:'department',القسم:'department',stage:'stage',المرحلة:'stage',identifier:'identifier',المعرف:'identifier','المعرّف':'identifier',entity:'entity','الجهة':'entity','الدائرة':'entity','الجهة/الدائرة':'entity',inclusion:'inclusion','الصفة':'inclusion','سبب_الشمول':'inclusion','سبب الشمول':'inclusion','الصفة/سبب الشمول':'inclusion',details:'details','تفاصيل':'details','تفاصيل إضافية':'details'};
+          const keyed=parts.some(p=>/^[^=:：]{2,24}\s*[=:：]/.test(p));
+          if(keyed){parts.forEach(p=>{const m=p.match(/^([^=:：]{2,24})\s*[=:：]\s*(.*)$/);if(!m)return;const key=aliases[m[1].trim().toLowerCase()]||aliases[m[1].trim()];if(key)member[key]=m[2].trim();else member.details+=(member.details?' | ':'')+p;});}
+          else {['phone','university','college','department','stage','identifier','entity','inclusion','details'].forEach((key,i)=>{member[key]=parts[i]||'';});if(parts.length>9)member.details=parts.slice(8).join(' | ');}
+          return member;
+        }
+        function refreshMembersBookOptions(){
+          const type=document.getElementById('members-book-type').value;
+          const query=(document.getElementById('members-book-search')?.value||'').trim().toLowerCase();
+          const select=document.getElementById('members-book-select'),old=select.value;
+          const items=(archiveData[type]||[]).slice().sort((a,b)=>Number(a.recordSequence||0)-Number(b.recordSequence||0));
+          const filtered=items.filter(item=>[item.name,item.bookNum,item.subject,item.id].join(' ').toLowerCase().includes(query));
+          select.innerHTML='<option value="">— اختر الكتاب —</option>'+filtered.map(item=>`<option value="${escapeHtml(item.id)}">تسلسل ${escapeHtml(item.recordSequence||'—')} — رقم ${escapeHtml(item.bookNum||'—')} — ${escapeHtml(formatDateSafe(item.bookDate)||'بلا تاريخ')} — ${escapeHtml(item.name||'')} — ${escapeHtml(item.subject||'')}</option>`).join('');
+          if(old&&filtered.some(item=>String(item.id)===old))select.value=old;
+          if(!filtered.length)select.innerHTML='<option value="">لا توجد كتب مطابقة في السجل المتاح</option>';
+        }
         async function saveMembersBulk(){
-          const bookType=document.getElementById('members-book-type').value,bookNum=document.getElementById('members-book-num').value.trim(),bookDate=document.getElementById('members-book-date').value,raw=document.getElementById('members-paste-lines').value.trim();
-          if(!bookNum||!bookDate||!raw){showToast('أدخل نوع الكتاب ورقمه وتاريخه وقائمة الأسماء');return;}
-          const members=raw.split(/\r?\n/).map(line=>line.trim()).filter(Boolean).map(line=>{const parts=line.includes('\t')?line.split('\t'):line.split('|');return {name:(parts[0]||'').trim(),phone:(parts[1]||'').trim(),university:(parts[2]||'').trim(),college:(parts[3]||'').trim(),department:(parts[4]||'').trim(),stage:(parts[5]||'').trim(),identifier:(parts[6]||'').trim()};}).filter(x=>x.name);
+          const bookType=document.getElementById('members-book-type').value,bookId=document.getElementById('members-book-select').value,raw=document.getElementById('members-paste-lines').value.trim();
+          if(!bookId||!raw){showToast('اختر الكتاب من القائمة وأدخل أسماء المشمولين');return;}
+          const members=raw.split(/\r?\n/).map(line=>line.trim()).filter(Boolean).map(parseMemberLine).filter(x=>x.name);
           if(!members.length){showToast('لم أتعرف على أسماء في القائمة');return;}
           if(members.length>500){showToast('الحد الأقصى 500 اسم في الدفعة الواحدة');return;}
-          const r=await safeFetch({action:'members_bulk_add',bookType,bookNum,bookDate,members});
-          if(r&&r.result==='success'){showToast('تمت إضافة '+r.inserted+' اسم، وتجاوز '+r.duplicates+' مكرر');document.getElementById('members-paste-lines').value='';await loadArchive();}
+          const r=await safeFetch({action:'members_bulk_add',bookType,bookId,members});
+          if(r&&r.result==='success'){showToast('تمت إضافة '+r.inserted+' اسم، وتجاوز '+r.duplicates+' مكرر');document.getElementById('members-paste-lines').value='';await loadArchive();refreshMembersBookOptions();}
           else showToast((r&&r.message)||'تعذرت إضافة الأسماء');
         }
         const STAFF_SECTIONS=[['outgoing','الصادر'],['incoming','الوارد'],['badges','الباجات'],['local','الكتب المحلية'],['media','الإعلام'],['app','طلبات المواطنين'],['audit','الرقابة']];
@@ -1147,8 +1174,13 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
         async function loadArchive() {
             if (demoMode) {
                 archiveData = getDemoArchive();
+                (archiveData.outgoing||[]).forEach((x,i)=>{if(!x.recordSequence)x.recordSequence=i+1;});
+                (archiveData.incoming||[]).forEach((x,i)=>{if(!x.recordSequence)x.recordSequence=i+1;});
+                (archiveData.badges||[]).forEach((x,i)=>{if(!x.recordSequence)x.recordSequence=i+1;});
+                (archiveData.localLetters||[]).forEach((x,i)=>{if(!x.recordSequence)x.recordSequence=i+1;});
                 updateTopStats();
                 renderCurrentArchive();
+                refreshMembersBookOptions();
                 if (currentUserRole === 'admin') updateMediaDashboard();
                 return;
             }
@@ -1169,6 +1201,7 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
                     if(!archiveData.correspondence) archiveData.correspondence = null;
                     updateTopStats();
                     renderCurrentArchive();
+                    refreshMembersBookOptions();
                     if (currentUserRole === 'admin') updateMediaDashboard();
                 } else if (data && data.result === 'unauthorized') {
                     logoutStaff();
@@ -1225,11 +1258,24 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
         function showBookMembers(item,bookType){
           const members=Array.isArray(item.members)?item.members:[];
           if(!members.length){showToast('لا توجد أسماء مشمولة مسجلة لهذا الكتاب');return;}
-          const html='<div style="display:grid;gap:9px">'+members.map((m,i)=>`<div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px"><strong>${i+1}. ${escapeHtml(m.name)}</strong><div style="font-size:12px;color:#64748b">الهاتف: ${escapeHtml(m.phone||'—')} | الجامعة: ${escapeHtml(m.university||'—')}<br>الكلية: ${escapeHtml(m.college||'—')} | القسم: ${escapeHtml(m.department||'—')} | المرحلة: ${escapeHtml(m.stage||'—')}<br>المعرّف: ${escapeHtml(m.identifier||'—')} | التسلسل الزمني: ${escapeHtml(m.sequence||'—')}</div></div>`).join('')+'</div>';
+          const html='<div style="display:grid;gap:9px">'+members.map((m,i)=>`<div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px"><strong>${i+1}. ${escapeHtml(m.name)}</strong><div style="font-size:12px;color:#64748b">الهاتف: ${escapeHtml(m.phone||'—')} | الجهة/الدائرة: ${escapeHtml(m.entity||'—')}<br>الصفة/سبب الشمول: ${escapeHtml(m.inclusion||'—')}<br>الجامعة: ${escapeHtml(m.university||'—')} | الكلية: ${escapeHtml(m.college||'—')} | القسم: ${escapeHtml(m.department||'—')} | المرحلة: ${escapeHtml(m.stage||'—')}<br>المعرّف: ${escapeHtml(m.identifier||'—')}<br>تفاصيل إضافية: ${escapeHtml(m.details||'—')} | التسلسل الزمني للشخص: ${escapeHtml(m.sequence||'—')}</div></div>`).join('')+'</div>';
           document.getElementById('members-modal-content').innerHTML=html;document.getElementById('members-modal').style.display='flex';
         }
 
+        function openOutgoingRecord(outgoingId){
+          if(!canAccessSection('outgoing')){showToast('لا تملك صلاحية الاطلاع على سجل الصادر');return;}
+          const item=(archiveData.outgoing||[]).find(x=>String(x.id)===String(outgoingId));
+          if(!item){showToast('الكتاب الصادر المرتبط غير متاح ضمن صلاحيات الحساب الحالي');return;}
+          const files=Array.isArray(item.attachments)?item.attachments:[];
+          const members=Array.isArray(item.members)?item.members:[];
+          const fileHtml=files.map((f,i)=>`<button class="action-btn btn-view" onclick="viewImage(decodeURIComponent('${encodeURIComponent(f.url||'')}'))">${escapeHtml(f.name||f.type||('مرفق '+(i+1)))}</button>`).join(' ')||'<small>لا توجد مرفقات</small>';
+          const memberHtml=members.map((m,i)=>`<div style="padding:7px;border-bottom:1px solid #e2e8f0">${i+1}. ${escapeHtml(m.name)}</div>`).join('')||'<small>لا توجد أسماء مشمولة</small>';
+          const content=`<div style="display:grid;gap:10px;text-align:right"><div><b>التسلسل:</b> ${escapeHtml(item.recordSequence||'—')}<br><b>صاحب الكتاب:</b> ${escapeHtml(item.name||'—')}<br><b>رقم الصادر:</b> ${escapeHtml(item.bookNum||'—')}<br><b>تاريخ الصادر:</b> ${escapeHtml(formatDateSafe(item.bookDate)||'—')}<br><b>الجهة:</b> ${escapeHtml(item.ministry||'—')}<br><b>الموضوع:</b> ${escapeHtml(item.subject||'—')}<br><b>المعرّف:</b> ${escapeHtml(item.identifier||'—')}</div><div><b>المرفقات:</b><div>${fileHtml}</div></div><div><b>الأسماء المشمولة (${members.length}):</b><div>${memberHtml}</div></div></div>`;
+          document.getElementById('link-review-modal-content').innerHTML=content;
+          const modal=document.getElementById('link-review-modal');modal.querySelector('h3').textContent='تفاصيل كتاب الصادر المرتبط';modal.querySelector('p').style.display='none';modal.style.display='flex';
+        }
         function openLinkReview(incomingId){
+          const modal=document.getElementById('link-review-modal');modal.querySelector('h3').textContent='اختيار كتاب الصادر المرتبط';modal.querySelector('p').style.display='';
           if(!canDo('correspondence_manage')){showToast('اختيار الربط متاح للمدير المخول فقط');return;}
           const item=(archiveData.incoming||[]).find(x=>String(x.id)===String(incomingId));
           if(!item){showToast('سجل الوارد غير موجود في العرض الحالي');return;}
@@ -1277,7 +1323,7 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
                     
                     // تمرير item.rowIndex حصراً
                     const membersBtn=`<button class="action-btn" onclick="showBookMembers(archiveData.outgoing.find(x=>String(x.id)===decodeURIComponent('${encodeURIComponent(String(item.id||''))}')),'outgoing')"><i class="fas fa-users"></i> ${item.members.length||0} أسماء</button>`;
-                    const sequence=item.timelineSequence?'#'+escapeHtml(item.timelineSequence):'—';
+                    const sequence=item.recordSequence?'#'+escapeHtml(item.recordSequence):'—';
                     html += `<tr><td><strong>${sequence}</strong></td><td><strong>${escapeHtml(item.name)}</strong></td><td dir="ltr">${escapeHtml(item.phone || '-')}</td><td>${escapeHtml(item.ministry)}</td><td>رقم: ${escapeHtml(item.bookNum)}<br><small>${dateStr}</small><br><small style="color:#64748b">كود: ${escapeHtml(item.id||'')}</small></td><td style="max-width:200px;">${escapeHtml(item.subject)}</td><td>${escapeHtml(item.identifier||'—')}</td><td>${membersBtn}</td><td><span class="badge ${cl}">${escapeHtml(linkLabel)}</span>${verified?`<small style="display:block;color:#64748b;margin-top:5px">مرتبط بالوارد — التسلسل حسب تاريخ الكتاب</small>`:''}</td><td>${attachmentCell(item,'outgoing')}</td></tr>`;
                 });
             } else if (currentArchiveView === "incoming") {
@@ -1286,11 +1332,12 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
                     const hasReviewCandidates=(item.reviewCandidates||[]).length>0;
                     let cl = hasReviewCandidates ? 'badge-wait' : (item.linkedOutgoingCode ? 'badge-done' : (String(item.linkStatus||'').includes('مكرر')?'badge-wait':'badge-out'));
                     const matchDisplay=canDo('correspondence_manage') && hasReviewCandidates ? `<button class="action-btn btn-upload" onclick="openLinkReview(decodeURIComponent('${encodeURIComponent(String(item.id||''))}'))"><i class="fas fa-list-check"></i> مراجعة المرشحين (${item.reviewCandidates.length})</button>` : (item.linkedOutgoingCode && !hasReviewCandidates ? '✅ مرتبط بالصادر' : 'يحتاج مراجعة');
+                    const outgoingDetailsBtn=item.linkedOutgoingCode&&canAccessSection('outgoing')?`<button class="action-btn btn-view" onclick="openOutgoingRecord(decodeURIComponent('${encodeURIComponent(String(item.linkedOutgoingCode))}'))"><i class="fas fa-arrow-up-right-from-square"></i> فتح الصادر المرتبط</button>`:'';
                     const linkStatusLabel=hasReviewCandidates&&item.linkedOutgoingCode?'⚠ الربط السابق يحتاج مراجعة':(item.linkStatus||'قيد المطابقة');
                     const membersBtn=`<button class="action-btn" onclick="showBookMembers(archiveData.incoming.find(x=>String(x.id)===decodeURIComponent('${encodeURIComponent(String(item.id||''))}')),'incoming')"><i class="fas fa-users"></i> ${item.members.length||0} أسماء</button>`;
                     let deliveryBtn = canDo('deliver') ? `<button class="action-btn btn-deliver" onclick="markAsDelivered('${item.rowIndex}', decodeURIComponent('${encodeURIComponent(item.name || '')}'))"><i class="fas fa-handshake"></i> تأشير التسليم</button>` : '<small style="color:#64748b">اطلاع فقط</small>';
                     if(item.deliveryDate) deliveryBtn = `<span style="color:var(--green); font-weight:bold; font-size:12px;"><i class="fas fa-check-circle"></i> تم التسليم<br>${escapeHtml(item.deliveryDate)}</span>`;
-                    html += `<tr><td><strong>${item.timelineSequence?'#'+escapeHtml(item.timelineSequence):'—'}</strong></td><td><strong>${escapeHtml(item.name)}</strong></td><td>${escapeHtml(item.ministry)}</td><td>رقم: ${escapeHtml(item.bookNum||'—')}<br>${escapeHtml(formatDateSafe(item.bookDate))}</td><td style="max-width:200px;">${escapeHtml(item.subject)}</td><td style="min-width:180px;max-width:260px;white-space:normal;">${escapeHtml(item.margin || '—')}</td><td>${membersBtn}</td><td>${matchDisplay}</td><td><span class="badge ${cl}">${escapeHtml(linkStatusLabel)}</span></td><td>${attachmentCell(item,'incoming')}</td><td>${deliveryBtn}</td></tr>`;
+                    html += `<tr><td><strong>${item.recordSequence?'#'+escapeHtml(item.recordSequence):'—'}</strong></td><td><strong>${escapeHtml(item.name)}</strong></td><td>${escapeHtml(item.ministry)}</td><td>رقم: ${escapeHtml(item.bookNum||'—')}<br>${escapeHtml(formatDateSafe(item.bookDate))}</td><td style="max-width:200px;">${escapeHtml(item.subject)}</td><td style="min-width:180px;max-width:260px;white-space:normal;">${escapeHtml(item.margin || '—')}</td><td>${membersBtn}</td><td>${matchDisplay}<br>${outgoingDetailsBtn}</td><td><span class="badge ${cl}">${escapeHtml(linkStatusLabel)}</span></td><td>${attachmentCell(item,'incoming')}</td><td>${deliveryBtn}</td></tr>`;
                 });
             } else if (currentArchiveView === "delivered") {
                 thead.innerHTML = `<tr><th>الاسم</th><th>الجهة</th><th>الموضوع</th><th>تاريخ التسليم</th></tr>`;
@@ -1298,7 +1345,7 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
                     html += `<tr><td><strong>${escapeHtml(item.name)}</strong></td><td>${escapeHtml(item.ministry)}</td><td style="max-width:250px;">${escapeHtml(item.subject)}</td><td><span style="color:var(--green); font-weight:900;"><i class="fas fa-check-double"></i> ${escapeHtml(item.deliveryDate)}</span></td></tr>`;
                 });
             } else if (currentArchiveView === "badges" && canAccessSection("badges")) {
-                thead.innerHTML = `<tr><th>صاحب الباج</th><th>الهاتف</th><th>نوع ومكان العمل</th><th>عنوان السكن الكامل</th><th>نوع الباج</th><th>تفاصيل العجلة</th><th>العدد والمعرّف</th><th>تاريخ الإصدار</th><th>الحالة</th><th>الإجراءات</th></tr>`;
+                thead.innerHTML = `<tr><th>تسلسل الباج</th><th>صاحب الباج</th><th>الهاتف</th><th>نوع ومكان العمل</th><th>عنوان السكن الكامل</th><th>نوع الباج</th><th>تفاصيل العجلة</th><th>العدد والمعرّف</th><th>تاريخ الإصدار</th><th>الحالة</th><th>الإجراءات</th></tr>`;
                 archiveData.badges.filter(i => (i.name+" "+i.carType+" "+(i.phone||"")+" "+(i.workDetails||"")+" "+(i.residenceAddress||"")+" "+(i.badgeType||"")+" "+(i.plateNum||"")).toLowerCase().includes(q)).forEach(item => {
                     let carInfo = `${escapeHtml(item.carType)} - ${escapeHtml(item.color || '')}`;
                     let plateInfo = `${escapeHtml(item.plateNum || item.plate)} / ${escapeHtml(item.gov || '')}`;
@@ -1317,12 +1364,12 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
                     let printLabel = item.printStatus ? `<small style="display:block;color:#64748b;margin-top:4px">${escapeHtml(item.printStatus)}</small>` : '';
                     let revokeBtn = canDo('badge_manage') && item.status !== "ملغى" ? `<button class="action-btn" style="color:#ef4444; border-color:#ef4444; background:#fef2f2;" onclick="revokeBadge('${item.rowIndex}', decodeURIComponent('${encodeURIComponent(item.name || '')}'))"><i class="fas fa-ban"></i> إلغاء الباج</button>` : '';
 
-                    html += `<tr><td><strong>${escapeHtml(item.name)}</strong></td><td dir="ltr">${escapeHtml(item.phone||'—')}</td><td style="min-width:160px;max-width:250px;white-space:normal;overflow-wrap:anywhere">${escapeHtml(item.workDetails||'—')}</td><td style="min-width:190px;max-width:330px;white-space:normal;overflow-wrap:anywhere">${escapeHtml(item.residenceAddress||'—')}</td><td>${badgeKindCell}</td><td>${carInfo}<br><small dir="ltr">${plateInfo}</small></td><td>العدد: <b>${escapeHtml(item.count||'—')}</b><br><small>المعرّف: ${escapeHtml(item.identifier||'—')}</small></td><td>${dateStr}</td><td>${statusLabel}${printLabel}</td><td>${qrBtn} ${reprintBtn} ${revokeBtn}</td></tr>`;
+                    html += `<tr><td><strong>#${escapeHtml(item.recordSequence||'—')}</strong></td><td><strong>${escapeHtml(item.name)}</strong></td><td dir="ltr">${escapeHtml(item.phone||'—')}</td><td style="min-width:160px;max-width:250px;white-space:normal;overflow-wrap:anywhere">${escapeHtml(item.workDetails||'—')}</td><td style="min-width:190px;max-width:330px;white-space:normal;overflow-wrap:anywhere">${escapeHtml(item.residenceAddress||'—')}</td><td>${badgeKindCell}</td><td>${carInfo}<br><small dir="ltr">${plateInfo}</small></td><td>العدد: <b>${escapeHtml(item.count||'—')}</b><br><small>المعرّف: ${escapeHtml(item.identifier||'—')}</small></td><td>${dateStr}</td><td>${statusLabel}${printLabel}</td><td>${qrBtn} ${reprintBtn} ${revokeBtn}</td></tr>`;
                 });
             } else if (currentArchiveView === "localLetters" && canAccessSection("local")) {
-                thead.innerHTML = `<tr><th>الاسم</th><th>الهاتف</th><th>الجهة</th><th>الموضوع</th><th>المرفقات</th></tr>`;
+                thead.innerHTML = `<tr><th>التسلسل المحلي</th><th>الاسم</th><th>الهاتف</th><th>الجهة</th><th>الموضوع</th><th>المرفقات</th></tr>`;
                 archiveData.localLetters.filter(i => (i.name+" "+i.entity).toLowerCase().includes(q)).forEach(item => {
-                    html += `<tr><td><strong>${escapeHtml(item.name)}</strong></td><td dir="ltr">${escapeHtml(item.phone || '-')}</td><td><strong style="color:var(--teal);">${escapeHtml(item.entity)}</strong></td><td style="max-width:200px;">${escapeHtml(item.subject)}</td><td>${attachmentCell(item,'localLetters')}</td></tr>`;
+                    html += `<tr><td><strong>#${escapeHtml(item.recordSequence||'—')}</strong></td><td><strong>${escapeHtml(item.name)}</strong></td><td dir="ltr">${escapeHtml(item.phone || '-')}</td><td><strong style="color:var(--teal);">${escapeHtml(item.entity)}</strong></td><td style="max-width:200px;">${escapeHtml(item.subject)}</td><td>${attachmentCell(item,'localLetters')}</td></tr>`;
                 });
             } else if (currentArchiveView === "app" && canAccessSection("app")) {
                 thead.innerHTML = `<tr><th>رقم الطلب</th><th>اسم المواطن</th><th>الهاتف</th><th>المحافظة / القضاء</th><th>الجهة</th><th>تفاصيل الطلب</th><th>تاريخ التقديم</th><th>الحالة</th><th>الإجراء</th></tr>`;
