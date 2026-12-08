@@ -478,6 +478,7 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
         let lastBadgeData = null; 
         let currentUploadRowIndex = null;
         let currentUploadRecordId = "";
+        let currentUploadRecordSequence = "";
         let currentUploadViewType = "";
         let staffSettingsCache = []; 
 
@@ -553,15 +554,16 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
         function hasAnyArchiveSection() {
             return ['outgoing','incoming','badges','local','app','audit'].some(canAccessSection);
         }
-        async function uploadFilesToRecord(recordId, sheetType, files) {
+        async function uploadFilesToRecord(recordId, sheetType, files, recordSequence) {
             let done = 0, failed = [];
             const stableRecordId=String(recordId||'').trim();
-            if(!stableRecordId)return {done:0,failed:Array.from(files||[]).map(f=>f.name+' (لم يُستلم كود السجل من الأرشيف؛ حدّث الصفحة وأعد اختيار القيد)')};
+            const canonicalType=(sheetType==='local'||sheetType==='local_letter')?'localLetters':sheetType;
+            if(!stableRecordId && !String(recordSequence||'').trim())return {done:0,failed:Array.from(files||[]).map(f=>f.name+' (لم يصل معرّف القيد؛ حدّث الأرشيف وأعد اختياره)')};
             for (const file of Array.from(files || [])) {
                 try {
                     const dataUrl = await getBase64(file);
-                    const result = await safeFetch({action:'upload_archive_attachment',recordId:stableRecordId,recordCode:stableRecordId,sheetType:sheetType,imageBase64:dataUrl,imageName:file.name,documentType:file.name});
-                    if (result && result.result === 'success') done++; else failed.push(file.name + ' (' + ((result && result.message) || 'لم يؤكد الخادم حفظ الملف') + ')');
+                    const result = await safeFetch({action:'upload_archive_attachment',recordId:stableRecordId,recordCode:stableRecordId,recordSequence:String(recordSequence||''),sheetType:canonicalType,imageBase64:dataUrl,imageName:file.name,documentType:file.name});
+                    if (result && result.result === 'success') done++; else failed.push(file.name + ' (' + ((result && result.message) || 'لم يؤكد الخادم تسجيل الملف') + ')');
                 } catch (error) { failed.push(file.name + ' (' + (error.message || 'تعذر القراءة') + ')'); }
             }
             return {done,failed};
@@ -826,11 +828,16 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
             const res=await safeFetch(payload);
             if(res&&res.result==='success'){
               let uploadInfo={done:0,failed:[]};
-              if(selectedFiles.length){showToast('⏳ تم تسجيل الكتاب؛ جاري رفع المخاطبة والمرفقات...');uploadInfo=await uploadFilesToRecord(res.reqId||res.recordId||res.id,type==='local_letter'?'localLetters':type,selectedFiles);}
-              const msg=res.linkNotice?'⚠️ '+res.linkNotice:(uploadInfo.failed.length?'تم حفظ الكتاب، لكن تعذر رفع بعض المرفقات':'✅ تم الحفظ بنجاح وتوثيق القيد');
+              let savedCode=String(res.reqId||res.recordId||res.id||'').trim();
+              if(selectedFiles.length){
+                if(!savedCode){await loadArchive();const list=type==='outgoing'?archiveData.outgoing:type==='incoming'?archiveData.incoming:archiveData.localLetters;const match=(list||[]).find(x=>String(x.name||'').trim()===String(payload.name||'').trim()&&(!payload.bookNum||String(x.bookNum||'').trim()===String(payload.bookNum).trim())&&(!payload.subject||String(x.subject||'').trim()===String(payload.subject).trim()));if(match)savedCode=String(match.id||'').trim();}
+                showToast('⏳ تم تسجيل الكتاب؛ جاري رفع المرفقات...');
+                uploadInfo=await uploadFilesToRecord(savedCode,type==='local_letter'?'localLetters':type,selectedFiles,'');
+              }
+              const msg=res.linkNotice?'⚠️ '+res.linkNotice:(uploadInfo.failed.length?'تم حفظ الكتاب، لكن تعذر تسجيل بعض المرفقات':'✅ تم الحفظ بنجاح وتوثيق القيد');
               showToast(msg+(selectedFiles.length?' — مرفقات ناجحة: '+uploadInfo.done:''));
               logAuditAction('إضافة قيد جديد: '+payload.name);form.reset();await loadArchive();
-              if(uploadInfo.failed.length)alert('تعذر رفع الملفات التالية، أعد إرفاقها من الأرشيف:\n'+uploadInfo.failed.join('\n'));
+              if(uploadInfo.failed.length)alert('تعذر تسجيل الملفات التالية:\n'+uploadInfo.failed.join('\n'));
             }else showToast('❌ '+((res&&res.message)||'حدث خطأ أثناء الحفظ'));
         }
 
@@ -849,18 +856,23 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
           const query=(document.getElementById('members-book-search')?.value||'').trim().toLowerCase();
           const select=document.getElementById('members-book-select'),old=select.value;
           const items=(archiveData[type]||[]).slice().sort((a,b)=>Number(a.recordSequence||0)-Number(b.recordSequence||0));
-          const filtered=items.filter(item=>[item.name,item.bookNum,item.subject,item.id].join(' ').toLowerCase().includes(query));
-          select.innerHTML='<option value="">— اختر الكتاب —</option>'+filtered.map(item=>`<option value="${escapeHtml(item.id)}">تسلسل ${escapeHtml(item.recordSequence||'—')} — رقم ${escapeHtml(item.bookNum||'—')} — ${escapeHtml(formatDateSafe(item.bookDate)||'بلا تاريخ')} — ${escapeHtml(item.name||'')} — ${escapeHtml(item.subject||'')}</option>`).join('');
-          if(old&&filtered.some(item=>String(item.id)===old))select.value=old;
-          if(!filtered.length)select.innerHTML='<option value="">لا توجد كتب مطابقة في السجل المتاح</option>';
+          const filtered=items.filter(item=>String(item.id||'').trim()&&[item.name,item.bookNum,item.subject,item.id].join(' ').toLowerCase().includes(query));
+          const idCounts=Object.create(null);filtered.forEach(item=>{const id=String(item.id);idCounts[id]=(idCounts[id]||0)+1;});
+          const safeItems=filtered.filter(item=>idCounts[String(item.id)]===1);
+          select.innerHTML='<option value="">— اختر الكتاب —</option>'+safeItems.map(item=>`<option value="${escapeHtml(item.id)}">تسلسل ${escapeHtml(item.recordSequence||'—')} — رقم ${escapeHtml(item.bookNum||'—')} — ${escapeHtml(formatDateSafe(item.bookDate)||'بلا تاريخ')} — ${escapeHtml(item.name||'')} — ${escapeHtml(item.subject||'')}</option>`).join('');
+          if(old&&safeItems.some(item=>String(item.id)===old))select.value=old;
+          if(!safeItems.length)select.innerHTML='<option value="">لا توجد سجلات ذات كود فريد؛ حدّث الأرشيف أو راجع مدير المنظومة</option>';
         }
         async function saveMembersBulk(){
           const bookType=document.getElementById('members-book-type').value,bookId=document.getElementById('members-book-select').value,raw=document.getElementById('members-paste-lines').value.trim();
           if(!bookId||!raw){showToast('اختر الكتاب من القائمة وأدخل أسماء المشمولين');return;}
+          const selected=(archiveData[bookType]||[]).filter(x=>String(x.id||'')===String(bookId));
+          if(selected.length!==1){showToast('تعذر تحديد الكتاب بصورة فريدة؛ حدّث الأرشيف وأعد الاختيار');await loadArchive();return;}
+          const book=selected[0];
           const members=raw.split(/\r?\n/).map(line=>line.trim()).filter(Boolean).map(parseMemberLine).filter(x=>x.name);
           if(!members.length){showToast('لم أتعرف على أسماء في القائمة');return;}
           if(members.length>500){showToast('الحد الأقصى 500 اسم في الدفعة الواحدة');return;}
-          const r=await safeFetch({action:'members_bulk_add',bookType,bookId,members});
+          const r=await safeFetch({action:'members_bulk_add',bookType,bookId,bookSequence:book.recordSequence,bookNum:book.bookNum,bookDate:book.bookDate,members});
           if(r&&r.result==='success'){showToast('تمت إضافة '+r.inserted+' اسم، وتجاوز '+r.duplicates+' مكرر');document.getElementById('members-paste-lines').value='';await loadArchive();refreshMembersBookOptions();}
           else showToast((r&&r.message)||'تعذرت إضافة الأسماء');
         }
@@ -1239,13 +1251,13 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
         }
 
         // المرفقات الجديدة ترتبط بكود السجل الثابت لا برقم الصف الذي قد يتغير.
-        function triggerImageUpload(recordId, viewType) {
-            currentUploadRecordId=String(recordId||'');currentUploadViewType=viewType;
+        function triggerImageUpload(recordId, viewType, recordSequence) {
+            currentUploadRecordId=String(recordId||'');currentUploadRecordSequence=String(recordSequence||'');currentUploadViewType=viewType;
             const input=document.getElementById('global-file-upload');input.value='';input.click();
         }
         document.getElementById('global-file-upload').addEventListener('change',async function(e){
           const files=Array.from(e.target.files||[]);if(!files.length)return;
-          const result=await uploadFilesToRecord(currentUploadRecordId,currentUploadViewType,files);
+          const result=await uploadFilesToRecord(currentUploadRecordId,currentUploadViewType,files,currentUploadRecordSequence);
           if(result.failed.length)showToast('تم رفع '+result.done+' وفشل '+result.failed.length+' مرفق');else showToast('✅ تم رفع '+result.done+' مرفق بنجاح');
           if(result.failed.length)alert('تعذر رفع:\n'+result.failed.join('\n'));
           logAuditAction('إرفاق ملفات جديدة في الأرشيف');e.target.value='';await loadArchive();
@@ -1254,7 +1266,7 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
           const files=Array.isArray(item.attachments)?item.attachments:[];
           const view=files.map((f,i)=>`<button class="action-btn btn-view" style="margin:2px" onclick="viewImage(decodeURIComponent('${encodeURIComponent(f.url||'')}'))"><i class="fas fa-file-pdf"></i> ${escapeHtml(f.type||('مرفق '+(i+1)))}</button>`).join('');
           const cap=viewType==='outgoing'?'upload_outgoing':viewType==='incoming'?'upload_incoming':'upload_local';
-          const upload=canDo(cap)?`<button class="action-btn btn-upload" onclick="triggerImageUpload(decodeURIComponent('${encodeURIComponent(item.id||'')}'),'${viewType}')"><i class="fas fa-plus"></i> إضافة مرفق</button>`:'';
+          const upload=canDo(cap)?`<button class="action-btn btn-upload" onclick="triggerImageUpload(decodeURIComponent('${encodeURIComponent(item.id||'')}'),'${viewType}','${escapeHtml(item.recordSequence||'')}')"><i class="fas fa-plus"></i> إضافة مرفق</button>`:'';
           return (view||'<small style="color:#94a3b8">لا توجد مرفقات</small>')+upload;
         }
         function showBookMembers(item,bookType){
@@ -1266,8 +1278,9 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
 
         async function openOutgoingRecord(outgoingId){
           if(!canAccessSection('outgoing')){showToast('لا تملك صلاحية الاطلاع على سجل الصادر');return;}
-          let item=(archiveData.outgoing||[]).find(x=>String(x.id)===String(outgoingId));
-          if(!item){const fetched=await safeFetch({action:'outgoing_record_get',recordId:String(outgoingId||'')});if(fetched&&fetched.result==='success')item=fetched.record;}
+          outgoingId=String(outgoingId||'').trim();if(!outgoingId){showToast('كود الصادر المرتبط غير محفوظ؛ حدّث الأرشيف لإتمام ترحيل الأكواد القديمة');return;}
+          let item=(archiveData.outgoing||[]).filter(x=>String(x.id||'').trim()===outgoingId).length===1?(archiveData.outgoing||[]).find(x=>String(x.id||'').trim()===outgoingId):null;
+          if(!item){const fetched=await safeFetch({action:'outgoing_record_get',recordId:outgoingId});if(fetched&&fetched.result==='success')item=fetched.record;}
           if(!item){showToast('تعذر جلب تفاصيل الصادر. تحقق من كود السجل وصلاحية الصادر ثم حدّث الأرشيف.');return;}
           const files=Array.isArray(item.attachments)?item.attachments:[],members=Array.isArray(item.members)?item.members:[];
           const fileHtml=files.map((f,i)=>`<button class="action-btn btn-view" onclick="viewImage(decodeURIComponent('${encodeURIComponent(f.url||'')}'))">${escapeHtml(f.name||f.type||('مرفق '+(i+1)))}</button>`).join(' ')||'<small>لا توجد مرفقات</small>';
@@ -1280,20 +1293,24 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
           return String(value||'').toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[\u064B-\u065F\u0640]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').replace(/\s+/g,' ').trim();
         }
         function renderOutgoingLinkChoices(incomingId,query){
-          const item=(archiveData.incoming||[]).find(x=>String(x.id)===String(incomingId));
-          const host=document.getElementById('outgoing-link-choices');if(!item||!host)return;
+          const incomingMatches=(archiveData.incoming||[]).filter(x=>String(x.id||'').trim()===String(incomingId||'').trim());
+          const item=incomingMatches.length===1?incomingMatches[0]:null;
+          const host=document.getElementById('outgoing-link-choices');if(!host)return;
+          if(!item){host.innerHTML='<p style="color:#b91c1c">تعذر تحديد سجل الوارد بصورة فريدة. حدّث الأرشيف قبل الربط لتجنب إسناد كتاب إلى مواطن آخر.</p>';return;}
           const q=normalizeLinkSearch(query||''),suggestions=Array.isArray(item.reviewCandidates)?item.reviewCandidates:[],suggestedCodes=suggestions.map(x=>String(x.code||''));
           let books=(archiveData.outgoing||[]).slice();
           if(q)books=books.filter(x=>normalizeLinkSearch([x.name,x.bookNum,x.subject,x.ministry,x.id,(x.members||[]).map(m=>m.name).join(' ')].join(' ')).includes(q));
           books.sort((a,b)=>{const ai=suggestedCodes.indexOf(String(a.id)),bi=suggestedCodes.indexOf(String(b.id));if(ai>=0&&bi<0)return -1;if(bi>=0&&ai<0)return 1;if(ai>=0&&bi>=0)return ai-bi;return Number(b.recordSequence||0)-Number(a.recordSequence||0);});
+          const codeCounts=Object.create(null);books.forEach(book=>{const code=String(book.id||'').trim();if(code)codeCounts[code]=(codeCounts[code]||0)+1;});
+          books=books.filter(book=>String(book.id||'').trim()&&codeCounts[String(book.id)]===1);
           const shown=books.slice(0,40);
-          if(!shown.length){host.innerHTML='<p style="color:#64748b">لا توجد كتب صادرة مطابقة للبحث. جرّب رقم الكتاب أو جزءاً من الاسم أو الموضوع.</p>';return;}
+          if(!shown.length){host.innerHTML='<p style="color:#64748b">لا توجد كتب صادرة تحمل كود سجل فريداً مطابقاً. حدّث الأرشيف؛ وإذا بقي التكرار فيلزم تصحيح كود السجل المكرر قبل الربط.</p>';return;}
           host.innerHTML=shown.map((book,i)=>{const suggestion=suggestions.find(x=>String(x.code)===String(book.id));return `<div style="border:1px solid #dbe4ee;border-radius:12px;padding:12px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><strong>${i+1}. صادر #${escapeHtml(book.recordSequence||'—')} — رقم ${escapeHtml(book.bookNum||'—')}</strong>${suggestion?`<span class="badge badge-out">تشابه الموضوع ${escapeHtml(suggestion.score)}%</span>`:'<small style="color:#64748b">اختيار يدوي</small>'}</div><div style="font-size:12px;color:#475569;margin:6px 0">الاسم: ${escapeHtml(book.name||'—')}<br>التاريخ: ${escapeHtml(formatDateSafe(book.bookDate)||'—')}<br>الموضوع: ${escapeHtml(book.subject||'—')}<br><small>كود السجل: ${escapeHtml(book.id||'—')}</small></div><button class="action-btn btn-view" ${book.id?`onclick="chooseOutgoingLink(decodeURIComponent('${encodeURIComponent(String(item.id))}'),decodeURIComponent('${encodeURIComponent(String(book.id))}'))"`:'disabled'}><i class="fas fa-link"></i> اعتماد هذا الصادر</button></div>`;}).join('')+(books.length>40?'<small style="color:#64748b">تظهر أول 40 نتيجة؛ اكتب بحثاً أضيق لإظهار الكتاب المطلوب.</small>':'');
         }
         function openLinkReview(incomingId){
           const modal=document.getElementById('link-review-modal');modal.querySelector('h3').textContent='مراجعة وربط كتاب الوارد';modal.querySelector('p').style.display='';
           if(!canDo('correspondence_manage')){showToast('اختيار الربط متاح للمدير المخول فقط');return;}
-          const item=(archiveData.incoming||[]).find(x=>String(x.id)===String(incomingId));if(!item){showToast('سجل الوارد غير موجود في العرض الحالي');return;}
+          const matches=(archiveData.incoming||[]).filter(x=>String(x.id||'').trim()===String(incomingId||'').trim());const item=matches.length===1?matches[0]:null;if(!item){showToast('سجل الوارد غير محدد بكود فريد؛ حدّث الأرشيف أولاً');return;}
           const escId=encodeURIComponent(String(item.id||''));
           const body=`<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:13px;margin-bottom:14px"><strong>الوارد — التسلسل ${escapeHtml(item.recordSequence||'—')} — رقم ${escapeHtml(item.bookNum||'—')}</strong> — ${escapeHtml(formatDateSafe(item.bookDate))}<div style="font-size:12px;color:#475569;margin-top:5px">الاسم: ${escapeHtml(item.name||'—')}<br>الموضوع: ${escapeHtml(item.subject||'—')}<br>الحالة الحالية: ${escapeHtml(item.linkStatus||'غير مرتبط')}</div></div><label style="display:block;font-weight:800;margin:8px 0">ابحث في جميع كتب الصادر بالاسم أو رقم الكتاب أو الموضوع</label><input id="outgoing-link-search" class="form-control" placeholder="اكتب اسم المواطن أو رقم الصادر أو كلمة من الموضوع" oninput="renderOutgoingLinkChoices(decodeURIComponent('${escId}'),this.value)"><small style="display:block;color:#64748b;margin:6px 0 12px">تظهر المرشحات الآلية أولاً، ويمكنك البحث في بقية كتب الصادر. لا تعتمد الربط إلا بعد التحقق من تفاصيل الكتاب.</small><div id="outgoing-link-choices" style="display:grid;gap:9px"></div>`;
           document.getElementById('link-review-modal-content').innerHTML=body;modal.style.display='flex';renderOutgoingLinkChoices(item.id,'');
