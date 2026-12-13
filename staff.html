@@ -85,6 +85,12 @@
 
         #toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: #1e293b; color: white; padding: 14px 28px; border-radius: 30px; font-weight: 900; font-size: 14px; display: none; z-index: 9999; box-shadow: 0 10px 25px rgba(0,0,0,0.2); text-align: center; }
         .hidden-file-input { display: none; }
+        .initial-attachments{display:grid;gap:9px;padding:12px;border:1px dashed #bfd0e1;border-radius:12px;background:#fbfdff}
+        .initial-attachment-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+        .initial-attachment-row input[type=file]{flex:1;min-width:220px}
+        .initial-attachment-remove{white-space:nowrap;color:#b42318;border-color:#fecaca;background:#fff7f7}
+        .initial-attachment-summary{font-size:12px;color:#52657c;line-height:1.8;overflow-wrap:anywhere}
+        .initial-attachment-summary .file-chip{display:inline-block;margin:2px;padding:4px 8px;border-radius:8px;background:#edf3fa;border:1px solid #dce6f0}
 
         /* --- نافذة عرض الباركود --- */
         .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(5px); z-index: 10000; justify-content: center; align-items: center; padding: 20px; }
@@ -247,7 +253,13 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
                     <div class="form-group"><label>تاريخ الكتاب *</label><input type="date" class="form-control" id="out-date" required></div>
                     <div class="form-group"><label>المعرف (اختياري)</label><input type="text" class="form-control" id="out-identifier"></div>
                     <div class="form-group full"><label>موضوع الكتاب *</label><textarea class="form-control" id="out-subject" rows="2" required></textarea></div>
-                    <div class="form-group full"><label>إرفاق المخاطبة والمرفقات (اختياري — يمكن اختيار عدة صور أو ملفات PDF)</label><input type="file" class="form-control" accept="image/*,application/pdf" multiple style="padding: 9px; background:white;"></div>
+                    <div class="form-group full"><label>إرفاق المخاطبة والمرفقات (يمكن إضافة المخاطبة وعدة مرفقات عند التسجيل)</label>
+                  <div class="initial-attachments" data-initial-attachments="outgoing">
+                    <div class="initial-attachment-row"><input type="file" class="form-control" accept="image/jpeg,image/png,image/webp,application/pdf" multiple data-initial-attachment-input style="padding:9px;background:white"></div>
+                    <button type="button" class="action-btn btn-upload initial-add-button" onclick="addInitialAttachmentField('outgoing')"><i class="fas fa-plus"></i> إضافة خانة مرفق أخرى</button>
+                    <div class="initial-attachment-summary" id="outgoing-initial-attachment-summary" aria-live="polite">لم يتم اختيار ملفات بعد.</div>
+                  </div>
+                </div>
                 </div>
                 <button type="submit" class="btn-main" style="background:var(--blue); color:white;"><i class="fas fa-save"></i> حفظ في الصادر</button>
             </form>
@@ -265,7 +277,13 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
                     <div class="form-group full"><div class="reference-heading"><i class="fas fa-user-check"></i><span>الربط التلقائي حسب الاسم وموضوع الكتاب</span><small>يبحث عن الاسم في الصادر، ثم يقارن الموضوع؛ إذا تعددت الكتب أو لم يتأكد التطابق تبقى الحالة للمراجعة.</small></div></div>
                     <div class="form-group full"><label>هامش الوزير أو الجهة *</label><input type="text" class="form-control" id="in-margin" required></div>
                     <div class="form-group full"><label>الموضوع *</label><textarea class="form-control" id="in-subject" rows="2" required></textarea></div>
-                    <div class="form-group full"><label>إرفاق الإجابة ومرفقاتها (اختياري — يمكن اختيار عدة صور أو ملفات PDF)</label><input type="file" class="form-control" accept="image/*,application/pdf" multiple style="padding: 9px; background:white;"></div>
+                    <div class="form-group full"><label>إرفاق الإجابة ومرفقاتها (يمكن إضافة المخاطبة وعدة مرفقات عند التسجيل)</label>
+                  <div class="initial-attachments" data-initial-attachments="incoming">
+                    <div class="initial-attachment-row"><input type="file" class="form-control" accept="image/jpeg,image/png,image/webp,application/pdf" multiple data-initial-attachment-input style="padding:9px;background:white"></div>
+                    <button type="button" class="action-btn btn-upload initial-add-button" onclick="addInitialAttachmentField('incoming')"><i class="fas fa-plus"></i> إضافة خانة مرفق أخرى</button>
+                    <div class="initial-attachment-summary" id="incoming-initial-attachment-summary" aria-live="polite">لم يتم اختيار ملفات بعد.</div>
+                  </div>
+                </div>
                 </div>
                 <button type="submit" class="btn-main" style="background:var(--green); color:white;"><i class="fas fa-check-double"></i> حفظ وإنجاز</button>
             </form>
@@ -329,7 +347,13 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
                     <div class="form-group"><label>رقم الهاتف *</label><input type="tel" class="form-control" id="l-phone" required></div>
                     <div class="form-group full"><label>الجهة المعنون إليها *</label><input type="text" class="form-control" id="l-entity" required></div>
                     <div class="form-group full"><label>الموضوع *</label><input type="text" class="form-control" id="l-subject" required></div>
-                    <div class="form-group full"><label>إرفاق الكتاب ومرفقاته (اختياري — يمكن اختيار عدة صور أو ملفات PDF)</label><input type="file" class="form-control" accept="image/*,application/pdf" multiple style="padding: 9px; background:white;"></div>
+                    <div class="form-group full"><label>إرفاق الكتاب ومرفقاته (يمكن إضافة المخاطبة وعدة مرفقات عند التسجيل)</label>
+                  <div class="initial-attachments" data-initial-attachments="local">
+                    <div class="initial-attachment-row"><input type="file" class="form-control" accept="image/jpeg,image/png,image/webp,application/pdf" multiple data-initial-attachment-input style="padding:9px;background:white"></div>
+                    <button type="button" class="action-btn btn-upload initial-add-button" onclick="addInitialAttachmentField('local')"><i class="fas fa-plus"></i> إضافة خانة مرفق أخرى</button>
+                    <div class="initial-attachment-summary" id="local-initial-attachment-summary" aria-live="polite">لم يتم اختيار ملفات بعد.</div>
+                  </div>
+                </div>
                 </div>
                 <button type="submit" class="btn-main" style="background:var(--teal); color:white;"><i class="fas fa-save"></i> حفظ في السجل المحلي</button>
             </form>
@@ -459,6 +483,13 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
 
     <div id="members-modal" class="modal-overlay" style="z-index:10002;display:none" onclick="if(event.target===this)this.style.display='none'"><div class="qr-modal" style="max-width:620px;max-height:85vh;overflow:auto;text-align:right"><button class="btn-close-modal" onclick="document.getElementById('members-modal').style.display='none'"><i class="fas fa-times"></i></button><h3 style="color:var(--primary);margin-bottom:15px">الأسماء المشمولة بالكتاب</h3><div id="members-modal-content"></div></div></div>
     <div id="link-review-modal" class="modal-overlay" style="z-index:10003;display:none" onclick="if(event.target===this)this.style.display='none'"><div class="qr-modal" style="max-width:760px;max-height:88vh;overflow:auto;text-align:right"><button class="btn-close-modal" onclick="document.getElementById('link-review-modal').style.display='none'"><i class="fas fa-times"></i></button><h3 style="color:var(--primary);margin-bottom:8px">اختيار كتاب الصادر المرتبط</h3><p style="font-size:12px;color:#64748b;margin-bottom:14px">راجع الموضوع ورقم الكتاب وتاريخه، ثم اختر الصادر الصحيح. سيتم حفظ اختيارك يدوياً حتى لا يتغير عند تحديث المطابقة.</p><div id="link-review-modal-content"></div></div></div>
+    <div id="attachment-viewer-modal" class="modal-overlay" style="z-index:10004;display:none" onclick="if(event.target===this)closeAttachmentViewer()">
+      <div class="qr-modal" style="max-width:1100px;width:min(96vw,1100px);height:90vh;max-height:90vh;display:flex;flex-direction:column;gap:10px;padding:18px;text-align:right">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex:0 0 auto"><h3 id="attachment-viewer-title" style="color:var(--primary);margin:0">معاينة المرفق</h3><button class="btn-close-modal" style="position:static;flex:0 0 auto" onclick="closeAttachmentViewer()"><i class="fas fa-times"></i></button></div>
+        <div id="attachment-viewer-loading" style="color:#64748b;text-align:center;padding:12px">جاري جلب الملف من الأرشيف الآمن...</div>
+        <iframe id="attachment-viewer-frame" title="معاينة مرفق الأرشيف" style="display:none;width:100%;height:100%;min-height:0;border:1px solid #dbe4ee;border-radius:12px;background:#f8fafc"></iframe>
+      </div>
+    </div>
     <div id="toast">تم الحفظ</div>
 
     <!-- منطقة الطباعة المخفية -->
@@ -480,6 +511,7 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
         let currentUploadRecordId = "";
         let currentUploadRecordSequence = "";
         let currentUploadViewType = "";
+        let currentAttachmentObjectUrl = "";
         let staffSettingsCache = []; 
 
         function escapeHtml(value) {
@@ -546,7 +578,7 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
             });
         }
         function canAccessSection(section) {
-            return currentUserRole === 'admin' || currentUserSections.indexOf(section) >= 0;
+            return currentUserRole === 'admin' || (canDo('archive') && currentUserSections.indexOf(section) >= 0);
         }
         function canDo(capability) {
             return currentUserRole === 'admin' || currentUserCapabilities.indexOf('*') >= 0 || currentUserCapabilities.indexOf(capability) >= 0;
@@ -811,12 +843,47 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
             if(bar)bar.style.width=Math.max(0,Math.min(100,ratio))+'%';
         }
 
+        document.addEventListener('change',function(event){
+          const input=event.target;
+          if(!input||!input.matches||!input.matches('[data-initial-attachment-input]'))return;
+          const group=input.closest('[data-initial-attachments]');if(group)refreshInitialAttachmentSummary(group.dataset.initialAttachments);
+        });
+        function initialAttachmentTypeForForm(type){return type==='local_letter'?'local':type;}
+        function collectInitialAttachmentFiles(form){
+          const inputs=Array.from(form.querySelectorAll('[data-initial-attachment-input]'));
+          const all=inputs.flatMap(input=>Array.from(input.files||[]));
+          const seen=new Set();
+          return all.filter(file=>{const key=[file.name,file.size,file.lastModified].join('|');if(seen.has(key))return false;seen.add(key);return true;});
+        }
+        function refreshInitialAttachmentSummary(section){
+          const host=document.getElementById(section+'-initial-attachment-summary');if(!host)return;
+          const group=document.querySelector('[data-initial-attachments="'+section+'"]');if(!group)return;
+          const files=collectInitialAttachmentFiles(group);
+          host.textContent='';
+          if(!files.length){host.textContent='لم يتم اختيار ملفات بعد.';return;}
+          const title=document.createElement('strong');title.textContent='الملفات المختارة ('+files.length+'): ';host.appendChild(title);
+          files.forEach((file,index)=>{const chip=document.createElement('span');chip.className='file-chip';chip.textContent=(index+1)+'. '+file.name+' — '+(file.size/1024/1024).toFixed(2)+' MB';host.appendChild(chip);});
+        }
+        function addInitialAttachmentField(section){
+          const group=document.querySelector('[data-initial-attachments="'+section+'"]');if(!group)return;
+          const row=document.createElement('div');row.className='initial-attachment-row';
+          const input=document.createElement('input');input.type='file';input.className='form-control';input.accept='image/jpeg,image/png,image/webp,application/pdf';input.multiple=true;input.setAttribute('data-initial-attachment-input','');input.style.cssText='padding:9px;background:white';
+          input.addEventListener('change',()=>refreshInitialAttachmentSummary(section));
+          const remove=document.createElement('button');remove.type='button';remove.className='action-btn initial-attachment-remove';remove.innerHTML='<i class="fas fa-trash"></i> حذف الخانة';remove.addEventListener('click',()=>{row.remove();refreshInitialAttachmentSummary(section);});
+          row.appendChild(input);row.appendChild(remove);group.insertBefore(row,group.querySelector('.initial-add-button'));input.click();
+        }
+        function resetInitialAttachmentFields(section){
+          const group=document.querySelector('[data-initial-attachments="'+section+'"]');if(!group)return;
+          const rows=Array.from(group.querySelectorAll('.initial-attachment-row'));rows.slice(1).forEach(row=>row.remove());
+          const first=group.querySelector('[data-initial-attachment-input]');if(first)first.value='';refreshInitialAttachmentSummary(section);
+        }
+
         async function submitForm(type) {
             showToast("⏳ جاري الحفظ والأرشفة...");
             let payload={action:"staff_entry",entryType:type};
             let formId=type==='outgoing'?'outgoing-form':(type==='incoming'?'incoming-form':'local-form');
-            let form=document.getElementById(formId),fileInput=form.querySelector('input[type="file"]');
-            const selectedFiles=fileInput?Array.from(fileInput.files||[]):[];
+            let form=document.getElementById(formId);
+            const selectedFiles=collectInitialAttachmentFiles(form);
             if(type==='outgoing'){
               payload.name=document.getElementById('out-name').value;payload.phone=document.getElementById('out-phone').value;payload.ministry=document.getElementById('out-ministry').value;payload.bookNum=document.getElementById('out-num').value;payload.bookDate=document.getElementById('out-date').value;payload.identifier=document.getElementById('out-identifier').value;payload.subject=document.getElementById('out-subject').value;
             }else if(type==='incoming'){
@@ -836,7 +903,7 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
               }
               const msg=res.linkNotice?'⚠️ '+res.linkNotice:(uploadInfo.failed.length?'تم حفظ الكتاب، لكن تعذر تسجيل بعض المرفقات':'✅ تم الحفظ بنجاح وتوثيق القيد');
               showToast(msg+(selectedFiles.length?' — مرفقات ناجحة: '+uploadInfo.done:''));
-              logAuditAction('إضافة قيد جديد: '+payload.name);form.reset();await loadArchive();
+              logAuditAction('إضافة قيد جديد: '+payload.name);form.reset();resetInitialAttachmentFields(initialAttachmentTypeForForm(type));await loadArchive();
               if(uploadInfo.failed.length)alert('تعذر تسجيل الملفات التالية:\n'+uploadInfo.failed.join('\n'));
             }else showToast('❌ '+((res&&res.message)||'حدث خطأ أثناء الحفظ'));
         }
@@ -928,7 +995,19 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
           else showToast((r&&r.message)||'تعذرت إضافة الأسماء');
         }
         const STAFF_SECTIONS=[['outgoing','الصادر'],['incoming','الوارد'],['badges','الباجات'],['local','الكتب المحلية'],['media','الإعلام'],['app','طلبات المواطنين'],['audit','الرقابة']];
-        const STAFF_CAPS=[['write_outgoing','تسجيل وتعديل الصادر'],['write_incoming','تسجيل وتعديل الوارد'],['write_badges','إصدار الباجات'],['write_local','تسجيل الكتب المحلية'],['upload_outgoing','إرفاق مستندات الصادر'],['upload_incoming','إرفاق مستندات الوارد'],['upload_local','إرفاق مستندات المحلية'],['deliver','تأشير التسليم'],['badge_manage','فحص التكرار وإلغاء/إضافة الباج الورقي'],['badge_reprint','إعادة طباعة الباج'],['members_outgoing','إضافة أسماء لكتب الصادر'],['members_incoming','إضافة أسماء لكتب الوارد'],['audit','تسجيل أحداث الرقابة'],['correspondence_manage','إدارة ربط الصادر والوارد'],['manage_settings','إدارة الصلاحيات']];
+        const STAFF_CAPS=[
+          ['archive','دخول الأرشيف وعرض السجلات ضمن الأقسام الممنوحة'],
+          ['write_outgoing','تسجيل كتاب صادر'],['write_incoming','تسجيل كتاب وارد'],['write_badges','إصدار الباجات'],['write_local','تسجيل كتاب محلي'],
+          ['view_attachments_outgoing','عرض مرفقات الصادر داخل المنصة'],['upload_outgoing','رفع مرفقات الصادر'],
+          ['view_attachments_incoming','عرض مرفقات الوارد داخل المنصة'],['upload_incoming','رفع مرفقات الوارد'],
+          ['view_attachments_local','عرض مرفقات الكتب المحلية داخل المنصة'],['upload_local','رفع مرفقات الكتب المحلية'],
+          ['view_members_outgoing','عرض الأسماء المشمولة بالصادر وتفاصيلها'],['view_members_incoming','عرض الأسماء المشمولة بالوارد وتفاصيلها'],
+          ['members_outgoing','إضافة أسماء إلى كتب الصادر'],['members_incoming','إضافة أسماء إلى كتب الوارد'],
+          ['view_linked_outgoing','فتح تفاصيل الصادر المرتبط بوارد دون تصفح أرشيف الصادر'],
+          ['correspondence_manage','إدارة وربط الصادر والوارد يدوياً'],['deliver','تأشير تسليم الوارد'],
+          ['badge_manage','فحص التكرار وإلغاء/أرشفة الباج الورقي'],['badge_reprint','إعادة طباعة الباج'],
+          ['view_audit','عرض سجل الرقابة'],['audit','تسجيل أحداث التدقيق باسم الموظف']
+        ];
         async function loadStaffSettings(){
           if(currentUserRole!=='admin')return;
           const box=document.getElementById('staff-settings-container');box.innerHTML='<p>جاري تحميل الصلاحيات...</p>';
@@ -1315,9 +1394,11 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
         });
         function attachmentCell(item,viewType){
           const files=Array.isArray(item.attachments)?item.attachments:[];
-          const view=files.map((f,i)=>`<button class="action-btn btn-view" style="margin:2px" onclick="viewImage(decodeURIComponent('${encodeURIComponent(f.url||'')}'))"><i class="fas fa-file-pdf"></i> ${escapeHtml(f.type||('مرفق '+(i+1)))}</button>`).join('');
-          const cap=viewType==='outgoing'?'upload_outgoing':viewType==='incoming'?'upload_incoming':'upload_local';
-          const upload=canDo(cap)?`<button class="action-btn btn-upload" onclick="triggerImageUpload(decodeURIComponent('${encodeURIComponent(item.id||'')}'),'${viewType}','${escapeHtml(item.recordSequence||'')}')"><i class="fas fa-plus"></i> إضافة مرفق</button>`:'';
+          const suffix=viewType==='localLetters'||viewType==='local'?'local':viewType;
+          const viewCap='view_attachments_'+suffix;
+          const view=canDo(viewCap)?files.map((f,i)=>`<button class="action-btn btn-view" style="margin:2px" onclick="openAttachment('${suffix}',decodeURIComponent('${encodeURIComponent(item.id||'')}'),decodeURIComponent('${encodeURIComponent(f.url||'')}'),decodeURIComponent('${encodeURIComponent(f.name||f.type||('مرفق '+(i+1)))}'))"><i class="fas fa-eye"></i> ${escapeHtml(f.type||('مرفق '+(i+1)))}</button>`).join(''):'<small style="color:#94a3b8">عرض المرفقات غير متاح لهذا الحساب</small>';
+          const uploadCap=suffix==='outgoing'?'upload_outgoing':suffix==='incoming'?'upload_incoming':'upload_local';
+          const upload=canDo(uploadCap)?`<button class="action-btn btn-upload" onclick="triggerImageUpload(decodeURIComponent('${encodeURIComponent(item.id||'')}'),'${suffix}','${escapeHtml(item.recordSequence||'')}')"><i class="fas fa-plus"></i> إضافة مرفق</button>`:'';
           return (view||'<small style="color:#94a3b8">لا توجد مرفقات</small>')+upload;
         }
         function memberDetailsHtml(member){
@@ -1330,21 +1411,23 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
           return rows.length?rows.join(''):'<span>لا توجد تفاصيل إضافية</span>';
         }
         function showBookMembers(item,bookType){
+          const suffix=bookType==='localLetters'||bookType==='local'?'local':bookType;
+          if(!canDo('view_members_'+suffix)){showToast('لا تملك صلاحية عرض الأسماء المشمولة لهذا القسم');return;}
           const members=Array.isArray(item.members)?item.members:[];
           if(!members.length){showToast('لا توجد أسماء مشمولة مسجلة لهذا الكتاب');return;}
-          const html='<div style="display:grid;gap:9px">'+members.map((m,i)=>`<div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px"><strong>${i+1}. ${escapeHtml(m.name)}</strong><div style="font-size:12px;color:#64748b;display:grid;gap:3px;margin-top:6px">${memberDetailsHtml(m)}</div></div>`).join('')+'</div>';
+          const html='<div style="display:grid;gap:9px">'+members.map((m,i)=>`<div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px"><strong>${i+1}. ${escapeHtml(m.name)}</strong>${m.sourceBookType==='outgoing'?'<small style="display:block;color:#2867c7;margin-top:3px">مضاف من كتاب الصادر المرتبط</small>':''}<div style="font-size:12px;color:#64748b;display:grid;gap:3px;margin-top:6px">${memberDetailsHtml(m)}</div></div>`).join('')+'</div>';
           document.getElementById('members-modal-content').innerHTML=html;document.getElementById('members-modal').style.display='flex';
         }
 
         async function openOutgoingRecord(outgoingId){
-          if(!canAccessSection('outgoing')){showToast('لا تملك صلاحية الاطلاع على سجل الصادر');return;}
+          if(!canAccessSection('outgoing')&&!canDo('view_linked_outgoing')){showToast('لا تملك صلاحية الاطلاع على هذا الصادر المرتبط');return;}
           outgoingId=String(outgoingId||'').trim();if(!outgoingId){showToast('كود الصادر المرتبط غير محفوظ؛ حدّث الأرشيف لإتمام ترحيل الأكواد القديمة');return;}
           let item=(archiveData.outgoing||[]).filter(x=>String(x.id||'').trim()===outgoingId).length===1?(archiveData.outgoing||[]).find(x=>String(x.id||'').trim()===outgoingId):null;
           if(!item){const fetched=await safeFetch({action:'outgoing_record_get',recordId:outgoingId});if(fetched&&fetched.result==='success')item=fetched.record;}
           if(!item){showToast('تعذر جلب تفاصيل الصادر. تحقق من كود السجل وصلاحية الصادر ثم حدّث الأرشيف.');return;}
           const files=Array.isArray(item.attachments)?item.attachments:[],members=Array.isArray(item.members)?item.members:[];
-          const fileHtml=files.map((f,i)=>`<button class="action-btn btn-view" onclick="viewImage(decodeURIComponent('${encodeURIComponent(f.url||'')}'))">${escapeHtml(f.name||f.type||('مرفق '+(i+1)))}</button>`).join(' ')||'<small>لا توجد مرفقات</small>';
-          const memberHtml=members.map((m,i)=>`<div style="padding:8px;border-bottom:1px solid #e2e8f0"><strong>${i+1}. ${escapeHtml(m.name)}</strong><div style="font-size:12px;color:#64748b;display:grid;gap:3px;margin-top:5px">${memberDetailsHtml(m)}</div></div>`).join('')||'<small>لا توجد أسماء مشمولة</small>';
+          const fileHtml=canDo('view_attachments_outgoing')?files.map((f,i)=>`<button class="action-btn btn-view" onclick="openAttachment('outgoing',decodeURIComponent('${encodeURIComponent(item.id||'')}'),decodeURIComponent('${encodeURIComponent(f.url||'')}'),decodeURIComponent('${encodeURIComponent(f.name||f.type||('مرفق '+(i+1)))}'))">${escapeHtml(f.name||f.type||('مرفق '+(i+1)))}</button>`).join(' ')||'<small>لا توجد مرفقات</small>':'<small>لا تملك صلاحية عرض مرفقات الصادر</small>';
+          const memberHtml=canDo('view_members_outgoing')?(members.map((m,i)=>`<div style="padding:8px;border-bottom:1px solid #e2e8f0"><strong>${i+1}. ${escapeHtml(m.name)}</strong><div style="font-size:12px;color:#64748b;display:grid;gap:3px;margin-top:5px">${memberDetailsHtml(m)}</div></div>`).join('')||'<small>لا توجد أسماء مشمولة</small>'):'<small>لا تملك صلاحية عرض أسماء الصادر</small>';
           const content=`<div style="display:grid;gap:10px;text-align:right"><div><b>التسلسل:</b> ${escapeHtml(item.recordSequence||'—')}<br><b>صاحب الكتاب:</b> ${escapeHtml(item.name||'—')}<br><b>رقم الهاتف:</b> <span dir="ltr">${escapeHtml(item.phone||'—')}</span><br><b>رقم الصادر:</b> ${escapeHtml(item.bookNum||'—')}<br><b>تاريخ الصادر:</b> ${escapeHtml(formatDateSafe(item.bookDate)||'—')}<br><b>الجهة:</b> ${escapeHtml(item.ministry||'—')}<br><b>الموضوع:</b> ${escapeHtml(item.subject||'—')}<br><b>المعرّف:</b> ${escapeHtml(item.identifier||'—')}</div><div><b>المرفقات:</b><div>${fileHtml}</div></div><div><b>الأسماء المشمولة (${members.length}):</b><div>${memberHtml}</div></div></div>`;
           document.getElementById('link-review-modal-content').innerHTML=content;
           const modal=document.getElementById('link-review-modal');modal.querySelector('h3').textContent='تفاصيل كتاب الصادر المرتبط';modal.querySelector('p').style.display='none';modal.style.display='flex';
@@ -1365,7 +1448,7 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
           books=books.filter(book=>String(book.id||'').trim()&&codeCounts[String(book.id)]===1);
           const shown=books.slice(0,40);
           if(!shown.length){host.innerHTML='<p style="color:#64748b">لا توجد كتب صادرة تحمل كود سجل فريداً مطابقاً. حدّث الأرشيف؛ وإذا بقي التكرار فيلزم تصحيح كود السجل المكرر قبل الربط.</p>';return;}
-          host.innerHTML=shown.map((book,i)=>{const suggestion=suggestions.find(x=>String(x.code)===String(book.id));return `<div style="border:1px solid #dbe4ee;border-radius:12px;padding:12px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><strong>${i+1}. صادر #${escapeHtml(book.recordSequence||'—')} — رقم ${escapeHtml(book.bookNum||'—')}</strong>${suggestion?`<span class="badge badge-out">تشابه الموضوع ${escapeHtml(suggestion.score)}%</span>`:'<small style="color:#64748b">اختيار يدوي</small>'}</div><div style="font-size:12px;color:#475569;margin:6px 0">الاسم: ${escapeHtml(book.name||'—')}<br>رقم الهاتف: <span dir="ltr">${escapeHtml(book.phone||'—')}</span><br>التاريخ: ${escapeHtml(formatDateSafe(book.bookDate)||'—')}<br>الموضوع: ${escapeHtml(book.subject||'—')}<br><small>كود السجل: ${escapeHtml(book.id||'—')}</small></div><button class="action-btn btn-view" ${book.id?`onclick="chooseOutgoingLink(decodeURIComponent('${encodeURIComponent(String(item.id))}'),decodeURIComponent('${encodeURIComponent(String(book.id))}'))"`:'disabled'}><i class="fas fa-link"></i> اعتماد هذا الصادر</button></div>`;}).join('')+(books.length>40?'<small style="color:#64748b">تظهر أول 40 نتيجة؛ اكتب بحثاً أضيق لإظهار الكتاب المطلوب.</small>':'');
+          host.innerHTML=shown.map((book,i)=>{const suggestion=suggestions.find(x=>String(x.code)===String(book.id));return `<div style="border:1px solid #dbe4ee;border-radius:12px;padding:12px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><strong>${i+1}. صادر #${escapeHtml(book.recordSequence||'—')} — رقم ${escapeHtml(book.bookNum||'—')}</strong>${suggestion?`<span class="badge badge-out">تشابه الموضوع ${escapeHtml(suggestion.score)}%</span>`:'<small style="color:#64748b">اختيار يدوي</small>'}</div><div style="font-size:12px;color:#475569;margin:6px 0;line-height:1.9">الاسم: ${escapeHtml(book.name||'—')}<br>رقم الهاتف: <span dir="ltr">${escapeHtml(book.phone||'—')}</span><br>الجهة / الوزارة: <strong>${escapeHtml(book.ministry||'—')}</strong><br>التاريخ: ${escapeHtml(formatDateSafe(book.bookDate)||'—')}<br>الموضوع: ${escapeHtml(book.subject||'—')}<br>المعرّف: ${escapeHtml(book.identifier||'—')}<br>الأسماء المشمولة: ${(book.members||[]).length} اسم<br>المرفقات: ${(book.attachments||[]).length} ملف<br><small>كود السجل: ${escapeHtml(book.id||'—')}</small></div><button class="action-btn btn-view" ${book.id?`onclick="chooseOutgoingLink(decodeURIComponent('${encodeURIComponent(String(item.id))}'),decodeURIComponent('${encodeURIComponent(String(book.id))}'))"`:'disabled'}><i class="fas fa-link"></i> اعتماد هذا الصادر</button></div>`;}).join('')+(books.length>40?'<small style="color:#64748b">تظهر أول 40 نتيجة؛ اكتب بحثاً أضيق لإظهار الكتاب المطلوب.</small>':'');
         }
         function openLinkReview(incomingId){
           const modal=document.getElementById('link-review-modal');modal.querySelector('h3').textContent='مراجعة وربط كتاب الوارد';modal.querySelector('p').style.display='';
@@ -1386,9 +1469,29 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
           }else showToast((result&&result.message)||'تعذر حفظ الربط؛ حدّث الأرشيف وحاول مجدداً');
         }
 
-        function viewImage(url) {
-            try { const parsed = new URL(url, window.location.href); if (parsed.protocol !== 'https:' || !/(^|\.)google\.com$|(^|\.)googleusercontent\.com$|(^|\.)drive\.google\.com$/.test(parsed.hostname)) throw new Error('رابط غير مسموح'); window.open(parsed.href, '_blank', 'noopener,noreferrer'); }
-            catch (e) { showToast('رابط المرفق غير صالح أو غير مسموح.'); }
+        async function openAttachment(sheetType,recordId,fileUrl,fileName){
+          const suffix=sheetType==='localLetters'||sheetType==='local'?'local':sheetType;
+          if(!canDo('view_attachments_'+suffix)){showToast('لا تملك صلاحية عرض مرفقات هذا القسم');return;}
+          const modal=document.getElementById('attachment-viewer-modal'),frame=document.getElementById('attachment-viewer-frame'),loading=document.getElementById('attachment-viewer-loading');
+          if(!modal||!frame||!loading){showToast('نافذة عرض المرفق غير متاحة في هذه النسخة');return;}
+          if(currentAttachmentObjectUrl){URL.revokeObjectURL(currentAttachmentObjectUrl);currentAttachmentObjectUrl='';}
+          frame.removeAttribute('src');frame.style.display='none';loading.style.display='block';loading.textContent='جاري جلب الملف من الأرشيف الآمن...';
+          document.getElementById('attachment-viewer-title').textContent=fileName||'معاينة المرفق';modal.style.display='flex';
+          try{
+            const result=await safeFetch({action:'attachment_content',sheetType:suffix==='local'?'localLetters':suffix,recordId:String(recordId||''),fileUrl:String(fileUrl||'')});
+            if(!result||result.result!=='success'||!result.base64)throw new Error((result&&result.message)||'تعذر جلب المرفق');
+            const binary=atob(result.base64),bytes=new Uint8Array(binary.length);
+            for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+            const blob=new Blob([bytes],{type:result.mimeType||'application/octet-stream'});
+            currentAttachmentObjectUrl=URL.createObjectURL(blob);frame.src=currentAttachmentObjectUrl;
+            document.getElementById('attachment-viewer-title').textContent=result.name||fileName||'معاينة المرفق';
+            loading.style.display='none';frame.style.display='block';
+          }catch(error){loading.textContent=error.message||'تعذر عرض المرفق داخل المنصة';showToast(error.message||'تعذر عرض المرفق داخل المنصة');}
+        }
+        function closeAttachmentViewer(){
+          const modal=document.getElementById('attachment-viewer-modal'),frame=document.getElementById('attachment-viewer-frame');
+          if(frame)frame.removeAttribute('src');if(modal)modal.style.display='none';
+          if(currentAttachmentObjectUrl){URL.revokeObjectURL(currentAttachmentObjectUrl);currentAttachmentObjectUrl='';}
         }
 
         function renderCurrentArchive() {
@@ -1411,7 +1514,7 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
                     const linkLabel=verified?'✅ وصلت الإجابة':(item.linkStatus||'⏳ بانتظار الوارد');
                     
                     // تمرير item.rowIndex حصراً
-                    const membersBtn=`<button class="action-btn" onclick="showBookMembers(archiveData.outgoing.find(x=>String(x.id)===decodeURIComponent('${encodeURIComponent(String(item.id||''))}')),'outgoing')"><i class="fas fa-users"></i> ${item.members.length||0} أسماء</button>`;
+                    const membersBtn=canDo('view_members_outgoing')?`<button class="action-btn" onclick="showBookMembers(archiveData.outgoing.find(x=>String(x.id)===decodeURIComponent('${encodeURIComponent(String(item.id||''))}')),'outgoing')"><i class="fas fa-users"></i> ${item.members.length||0} أسماء</button>`:'<small>غير مخوّل بعرض الأسماء</small>';
                     const sequence=item.recordSequence?'#'+escapeHtml(item.recordSequence):'—';
                     html += `<tr><td><strong>${sequence}</strong></td><td><strong>${escapeHtml(item.name)}</strong></td><td dir="ltr">${escapeHtml(item.phone || '-')}</td><td>${escapeHtml(item.ministry)}</td><td>رقم: ${escapeHtml(item.bookNum)}<br><small>${dateStr}</small><br><small style="color:#64748b">كود: ${escapeHtml(item.id||'')}</small></td><td style="max-width:200px;">${escapeHtml(item.subject)}</td><td>${escapeHtml(item.identifier||'—')}</td><td>${membersBtn}</td><td><span class="badge ${cl}">${escapeHtml(linkLabel)}</span>${verified?`<small style="display:block;color:#64748b;margin-top:5px">مرتبط بالوارد — التسلسل حسب تاريخ الكتاب</small>`:''}</td><td>${attachmentCell(item,'outgoing')}</td></tr>`;
                 });
@@ -1421,9 +1524,9 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
                     const hasReviewCandidates=(item.reviewCandidates||[]).length>0;
                     let cl = hasReviewCandidates ? 'badge-wait' : (item.linkedOutgoingCode ? 'badge-done' : (String(item.linkStatus||'').includes('مكرر')?'badge-wait':'badge-out'));
                     const matchDisplay=canDo('correspondence_manage') && (!item.linkedOutgoingCode || hasReviewCandidates) ? `<button class="action-btn btn-upload" onclick="openLinkReview(decodeURIComponent('${encodeURIComponent(String(item.id||''))}'))"><i class="fas fa-list-check"></i> ${hasReviewCandidates?'مراجعة المرشحين ('+item.reviewCandidates.length+')':'بحث وربط يدوي'}</button>` : (item.linkedOutgoingCode && !hasReviewCandidates ? '✅ مرتبط بالصادر' : 'يحتاج مراجعة');
-                    const outgoingDetailsBtn=item.linkedOutgoingCode&&canAccessSection('outgoing')?`<button class="action-btn btn-view" onclick="openOutgoingRecord(decodeURIComponent('${encodeURIComponent(String(item.linkedOutgoingCode))}'))"><i class="fas fa-arrow-up-right-from-square"></i> فتح الصادر المرتبط</button>`:'';
+                    const outgoingDetailsBtn=item.linkedOutgoingCode&&(canAccessSection('outgoing')||canDo('view_linked_outgoing'))?`<button class="action-btn btn-view" onclick="openOutgoingRecord(decodeURIComponent('${encodeURIComponent(String(item.linkedOutgoingCode))}'))"><i class="fas fa-arrow-up-right-from-square"></i> فتح الصادر المرتبط</button>`:'';
                     const linkStatusLabel=hasReviewCandidates&&item.linkedOutgoingCode?'⚠ الربط السابق يحتاج مراجعة':(item.linkStatus||'قيد المطابقة');
-                    const membersBtn=`<button class="action-btn" onclick="showBookMembers(archiveData.incoming.find(x=>String(x.id)===decodeURIComponent('${encodeURIComponent(String(item.id||''))}')),'incoming')"><i class="fas fa-users"></i> ${item.members.length||0} أسماء</button>`;
+                    const membersBtn=canDo('view_members_incoming')?`<button class="action-btn" onclick="showBookMembers(archiveData.incoming.find(x=>String(x.id)===decodeURIComponent('${encodeURIComponent(String(item.id||''))}')),'incoming')"><i class="fas fa-users"></i> ${item.members.length||0} أسماء</button>`:'<small>غير مخوّل بعرض الأسماء</small>';
                     let deliveryBtn = canDo('deliver') ? `<button class="action-btn btn-deliver" onclick="markAsDelivered('${item.rowIndex}', decodeURIComponent('${encodeURIComponent(item.name || '')}'))"><i class="fas fa-handshake"></i> تأشير التسليم</button>` : '<small style="color:#64748b">اطلاع فقط</small>';
                     if(item.deliveryDate) deliveryBtn = `<span style="color:var(--green); font-weight:bold; font-size:12px;"><i class="fas fa-check-circle"></i> تم التسليم<br>${escapeHtml(item.deliveryDate)}</span>`;
                     html += `<tr><td><strong>${item.recordSequence?'#'+escapeHtml(item.recordSequence):'—'}</strong></td><td><strong>${escapeHtml(item.name)}</strong></td><td>${escapeHtml(item.ministry)}</td><td>رقم: ${escapeHtml(item.bookNum||'—')}<br>${escapeHtml(formatDateSafe(item.bookDate))}</td><td style="max-width:200px;">${escapeHtml(item.subject)}</td><td style="min-width:180px;max-width:260px;white-space:normal;">${escapeHtml(item.margin || '—')}</td><td>${membersBtn}</td><td>${matchDisplay}<br>${outgoingDetailsBtn}</td><td><span class="badge ${cl}">${escapeHtml(linkStatusLabel)}</span></td><td>${attachmentCell(item,'incoming')}</td><td>${deliveryBtn}</td></tr>`;
