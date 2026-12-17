@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+.<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
@@ -200,6 +200,42 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
 @media(max-width:650px){.correspondence-header{padding:22px 17px 15px}.correspondence-metrics{padding:7px 16px 18px;gap:9px}.correspondence-metric{padding:15px 12px;min-height:125px}.correspondence-bottom{padding:18px 17px 20px}.correspondence-header-actions{width:100%}.correspondence-header-actions .action-btn{flex:1;justify-content:center}.reference-heading small{width:100%;margin-right:0}.correspondence-notes{gap:8px 15px}}
 @media print{.correspondence-dashboard{box-shadow:none}}
 </style>
+
+<style id="secure-attachment-viewer-v2">
+  #attachment-viewer-modal{padding:10px;background:rgba(5,13,23,.88);backdrop-filter:blur(7px)}
+  .attachment-viewer-card{width:min(1100px,96vw);height:92vh;height:92dvh;max-height:920px;min-height:0;padding:14px;background:#fff;border:1px solid #dce5ef;border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:10px;text-align:right;overflow:hidden}
+  .attachment-viewer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:0 0 auto;min-width:0}
+  .attachment-viewer-heading{min-width:0;flex:1;display:grid;gap:3px}
+  #attachment-viewer-title{font-size:clamp(14px,2vw,18px);font-weight:900;color:#14263b;overflow-wrap:anywhere;line-height:1.45}
+  #attachment-viewer-meta{font-size:11px;color:#718096;font-weight:600}
+  .attachment-viewer-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap;flex:0 0 auto}
+  .attachment-tool-btn{border:1px solid #d8e1eb;background:#f7f9fc;color:#243b53;border-radius:9px;padding:8px 11px;font-size:12px;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;white-space:nowrap}
+  .attachment-tool-btn.primary{background:#10243a;color:#fff;border-color:#10243a}
+  .attachment-tool-btn.gold{background:#c9a64b;color:#17283b;border-color:#c9a64b}
+  .attachment-tool-btn:disabled{opacity:.45;cursor:not-allowed}
+  #attachment-zoom-level{min-width:44px;text-align:center;font-size:11px;font-weight:900;color:#52657c;direction:ltr}
+  #attachment-viewer-loading{flex:1;min-height:90px;display:flex;align-items:center;justify-content:center;color:#53657a;text-align:center;padding:18px;line-height:1.8;background:#f7f9fc;border:1px dashed #d7e0ea;border-radius:12px}
+  #attachment-image-stage{display:none;flex:1;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y pinch-zoom;background:#172334;border:1px solid #d5deea;border-radius:12px;padding:12px;align-items:center;justify-content:center}
+  #attachment-viewer-image{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;image-rendering:auto;user-select:none;-webkit-user-drag:none}
+  #attachment-viewer-frame{display:none;flex:1;width:100%;height:100%;min-height:0;border:1px solid #dbe4ee;border-radius:12px;background:#f8fafc}
+  @media(max-width:650px){
+    #attachment-viewer-modal{padding:6px;align-items:center}
+    .attachment-viewer-card{width:100%;height:calc(100vh - 12px);height:calc(100dvh - 12px);max-height:none;padding:9px;border-radius:13px;gap:8px}
+    .attachment-viewer-head{align-items:flex-start}
+    .attachment-viewer-heading{padding-top:5px}
+    .attachment-viewer-tools{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+    .attachment-tool-btn{padding:8px 5px;font-size:11px;min-width:0;gap:4px}
+    .attachment-viewer-tools .attachment-tool-btn.save-print{grid-column:span 2}
+    #attachment-zoom-level{min-width:0}
+    #attachment-image-stage{padding:5px;border-radius:9px}
+  }
+  @media print{
+    body.attachment-print-page{margin:0!important;padding:0!important;background:#fff!important}
+    .attachment-print-page img{display:block;max-width:100%;max-height:98vh;width:auto;height:auto;object-fit:contain;margin:0 auto}
+    @page{size:auto;margin:8mm}
+  }
+</style>
+
 </head>
 <body>
 
@@ -484,10 +520,25 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
     <div id="members-modal" class="modal-overlay" style="z-index:10002;display:none" onclick="if(event.target===this)this.style.display='none'"><div class="qr-modal" style="max-width:620px;max-height:85vh;overflow:auto;text-align:right"><button class="btn-close-modal" onclick="document.getElementById('members-modal').style.display='none'"><i class="fas fa-times"></i></button><h3 style="color:var(--primary);margin-bottom:15px">الأسماء المشمولة بالكتاب</h3><div id="members-modal-content"></div></div></div>
     <div id="link-review-modal" class="modal-overlay" style="z-index:10003;display:none" onclick="if(event.target===this)this.style.display='none'"><div class="qr-modal" style="max-width:760px;max-height:88vh;overflow:auto;text-align:right"><button class="btn-close-modal" onclick="document.getElementById('link-review-modal').style.display='none'"><i class="fas fa-times"></i></button><h3 style="color:var(--primary);margin-bottom:8px">اختيار كتاب الصادر المرتبط</h3><p style="font-size:12px;color:#64748b;margin-bottom:14px">راجع الموضوع ورقم الكتاب وتاريخه، ثم اختر الصادر الصحيح. سيتم حفظ اختيارك يدوياً حتى لا يتغير عند تحديث المطابقة.</p><div id="link-review-modal-content"></div></div></div>
     <div id="attachment-viewer-modal" class="modal-overlay" style="z-index:10004;display:none" onclick="if(event.target===this)closeAttachmentViewer()">
-      <div class="qr-modal" style="max-width:1100px;width:min(96vw,1100px);height:90vh;max-height:90vh;display:flex;flex-direction:column;gap:10px;padding:18px;text-align:right">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex:0 0 auto"><h3 id="attachment-viewer-title" style="color:var(--primary);margin:0">معاينة المرفق</h3><button class="btn-close-modal" style="position:static;flex:0 0 auto" onclick="closeAttachmentViewer()"><i class="fas fa-times"></i></button></div>
-        <div id="attachment-viewer-loading" style="color:#64748b;text-align:center;padding:12px">جاري جلب الملف من الأرشيف الآمن...</div>
-        <iframe id="attachment-viewer-frame" title="معاينة مرفق الأرشيف" style="display:none;width:100%;height:100%;min-height:0;border:1px solid #dbe4ee;border-radius:12px;background:#f8fafc"></iframe>
+      <div class="attachment-viewer-card" role="dialog" aria-modal="true" aria-label="معاينة مرفق الأرشيف" onclick="event.stopPropagation()">
+        <div class="attachment-viewer-head">
+          <div class="attachment-viewer-heading">
+            <h3 id="attachment-viewer-title">معاينة المرفق</h3>
+            <div id="attachment-viewer-meta">عرض آمن داخل المنصة</div>
+          </div>
+          <button class="btn-close-modal" style="position:static;flex:0 0 auto" onclick="closeAttachmentViewer()" aria-label="إغلاق المعاينة"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="attachment-viewer-tools" id="attachment-viewer-tools">
+          <button id="attachment-fit-button" class="attachment-tool-btn" type="button" onclick="fitAttachmentImage()" disabled><i class="fas fa-expand"></i> ملاءمة</button>
+          <button id="attachment-zoom-out" class="attachment-tool-btn" type="button" onclick="changeAttachmentZoom(-1)" disabled><i class="fas fa-minus"></i> تصغير</button>
+          <span id="attachment-zoom-level">100%</span>
+          <button id="attachment-zoom-in" class="attachment-tool-btn" type="button" onclick="changeAttachmentZoom(1)" disabled><i class="fas fa-plus"></i> تكبير</button>
+          <button id="attachment-download-button" class="attachment-tool-btn gold save-print" type="button" onclick="downloadCurrentAttachment()" disabled><i class="fas fa-download"></i> حفظ الصورة</button>
+          <button id="attachment-print-button" class="attachment-tool-btn primary save-print" type="button" onclick="printCurrentAttachment()" disabled><i class="fas fa-print"></i> طباعة الصورة</button>
+        </div>
+        <div id="attachment-viewer-loading">جاري جلب الملف من الأرشيف الآمن...</div>
+        <div id="attachment-image-stage"><img id="attachment-viewer-image" alt="صورة مرفق الأرشيف" decoding="async" draggable="false"></div>
+        <iframe id="attachment-viewer-frame" title="معاينة مرفق الأرشيف"></iframe>
       </div>
     </div>
     <div id="toast">تم الحفظ</div>
@@ -512,6 +563,11 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
         let currentUploadRecordSequence = "";
         let currentUploadViewType = "";
         let currentAttachmentObjectUrl = "";
+        let currentAttachmentBlob = null;
+        let currentAttachmentName = "";
+        let currentAttachmentMime = "";
+        let currentAttachmentZoom = 1;
+        let currentAttachmentFitScale = 1;
         let staffSettingsCache = []; 
 
         function escapeHtml(value) {
@@ -1469,30 +1525,129 @@ header{gap:16px}header>div:first-child{min-width:0}header h1{display:flex;align-
           }else showToast((result&&result.message)||'تعذر حفظ الربط؛ حدّث الأرشيف وحاول مجدداً');
         }
 
+        async function archiveBase64ToBlob(base64,mimeType){
+          const mime=String(mimeType||'application/octet-stream').split(';')[0].toLowerCase();
+          // Let the browser's native data-URL decoder handle the transfer where supported.
+          try{
+            const response=await fetch('data:'+mime+';base64,'+base64);
+            if(!response.ok)throw new Error('تعذر تجهيز بيانات الملف للعرض');
+            return await response.blob();
+          }catch(nativeError){
+            // Compatibility fallback for browsers that restrict fetching data URLs.
+            const binary=atob(base64),chunkSize=65536,parts=[];
+            for(let offset=0;offset<binary.length;offset+=chunkSize){
+              const chunk=binary.slice(offset,offset+chunkSize),bytes=new Uint8Array(chunk.length);
+              for(let i=0;i<chunk.length;i++)bytes[i]=chunk.charCodeAt(i);
+              parts.push(bytes);
+            }
+            return new Blob(parts,{type:mime});
+          }
+        }
+        function setAttachmentViewerButtons(enabled,isImage){
+          ['attachment-download-button','attachment-print-button'].forEach(id=>{const el=document.getElementById(id);if(el)el.disabled=!enabled;});
+          ['attachment-fit-button','attachment-zoom-in','attachment-zoom-out'].forEach(id=>{const el=document.getElementById(id);if(el){el.disabled=!enabled||!isImage;el.style.display=isImage?'inline-flex':'none';}});
+          const level=document.getElementById('attachment-zoom-level');if(level)level.style.display=isImage?'inline':'none';
+          const save=document.getElementById('attachment-download-button'),print=document.getElementById('attachment-print-button');
+          if(save)save.innerHTML='<i class="fas fa-download"></i> '+(isImage?'حفظ الصورة':'حفظ المرفق');
+          if(print)print.innerHTML='<i class="fas fa-print"></i> '+(isImage?'طباعة الصورة':'طباعة المرفق');
+        }
+        function updateAttachmentImageSize(){
+          const stage=document.getElementById('attachment-image-stage'),img=document.getElementById('attachment-viewer-image');
+          if(!stage||!img||!img.naturalWidth||!img.naturalHeight)return;
+          const availableWidth=Math.max(120,stage.clientWidth-24),availableHeight=Math.max(120,stage.clientHeight-24);
+          currentAttachmentFitScale=Math.min(availableWidth/img.naturalWidth,availableHeight/img.naturalHeight,1);
+          const scale=currentAttachmentFitScale*currentAttachmentZoom;
+          img.style.maxWidth='none';img.style.maxHeight='none';img.style.width=Math.max(1,Math.round(img.naturalWidth*scale))+'px';img.style.height='auto';
+          stage.style.alignItems=currentAttachmentZoom>1?'flex-start':'center';
+          stage.style.justifyContent=currentAttachmentZoom>1?'flex-start':'center';
+          const level=document.getElementById('attachment-zoom-level');if(level)level.textContent=Math.round(currentAttachmentZoom*100)+'%';
+        }
+        function fitAttachmentImage(){
+          currentAttachmentZoom=1;updateAttachmentImageSize();
+          const stage=document.getElementById('attachment-image-stage');if(stage){stage.scrollTop=0;stage.scrollLeft=0;}
+        }
+        function changeAttachmentZoom(direction){
+          if(!currentAttachmentBlob||!currentAttachmentMime.startsWith('image/'))return;
+          currentAttachmentZoom=Math.min(5,Math.max(1,currentAttachmentZoom*(direction>0?1.25:0.8)));
+          updateAttachmentImageSize();
+        }
         async function openAttachment(sheetType,recordId,fileUrl,fileName){
           const suffix=sheetType==='localLetters'||sheetType==='local'?'local':sheetType;
           if(!canDo('view_attachments_'+suffix)){showToast('لا تملك صلاحية عرض مرفقات هذا القسم');return;}
-          const modal=document.getElementById('attachment-viewer-modal'),frame=document.getElementById('attachment-viewer-frame'),loading=document.getElementById('attachment-viewer-loading');
-          if(!modal||!frame||!loading){showToast('نافذة عرض المرفق غير متاحة في هذه النسخة');return;}
+          const modal=document.getElementById('attachment-viewer-modal'),frame=document.getElementById('attachment-viewer-frame'),loading=document.getElementById('attachment-viewer-loading'),imageStage=document.getElementById('attachment-image-stage'),image=document.getElementById('attachment-viewer-image');
+          if(!modal||!frame||!loading||!imageStage||!image){showToast('نافذة عرض المرفق غير متاحة في هذه النسخة');return;}
           if(currentAttachmentObjectUrl){URL.revokeObjectURL(currentAttachmentObjectUrl);currentAttachmentObjectUrl='';}
-          frame.removeAttribute('src');frame.style.display='none';loading.style.display='block';loading.textContent='جاري جلب الملف من الأرشيف الآمن...';
-          document.getElementById('attachment-viewer-title').textContent=fileName||'معاينة المرفق';modal.style.display='flex';
+          currentAttachmentBlob=null;currentAttachmentMime='';currentAttachmentName=String(fileName||'مرفق');currentAttachmentZoom=1;
+          image.removeAttribute('src');image.style.width='auto';image.style.height='auto';image.style.maxWidth='100%';image.style.maxHeight='100%';
+          frame.removeAttribute('src');frame.style.display='none';imageStage.style.display='none';
+          loading.style.display='flex';loading.textContent='جاري جلب الملف من الأرشيف الآمن...';
+          setAttachmentViewerButtons(false,false);
+          document.getElementById('attachment-viewer-title').textContent=currentAttachmentName;
+          document.getElementById('attachment-viewer-meta').textContent='يتم التحقق من صلاحية الوصول ثم تجهيز المعاينة';
+          modal.style.display='flex';
           try{
             const result=await safeFetch({action:'attachment_content',sheetType:suffix==='local'?'localLetters':suffix,recordId:String(recordId||''),fileUrl:String(fileUrl||'')});
             if(!result||result.result!=='success'||!result.base64)throw new Error((result&&result.message)||'تعذر جلب المرفق');
-            const binary=atob(result.base64),bytes=new Uint8Array(binary.length);
-            for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
-            const blob=new Blob([bytes],{type:result.mimeType||'application/octet-stream'});
-            currentAttachmentObjectUrl=URL.createObjectURL(blob);frame.src=currentAttachmentObjectUrl;
-            document.getElementById('attachment-viewer-title').textContent=result.name||fileName||'معاينة المرفق';
-            loading.style.display='none';frame.style.display='block';
-          }catch(error){loading.textContent=error.message||'تعذر عرض المرفق داخل المنصة';showToast(error.message||'تعذر عرض المرفق داخل المنصة');}
+            currentAttachmentMime=String(result.mimeType||'application/octet-stream').split(';')[0].toLowerCase();
+            if(!currentAttachmentMime.startsWith('image/')&&currentAttachmentMime!=='application/pdf')throw new Error('نوع هذا المرفق غير مدعوم للمعاينة');
+            currentAttachmentName=String(result.name||fileName||'مرفق');
+            currentAttachmentBlob=await archiveBase64ToBlob(result.base64,currentAttachmentMime);
+            currentAttachmentObjectUrl=URL.createObjectURL(currentAttachmentBlob);
+            document.getElementById('attachment-viewer-title').textContent=currentAttachmentName;
+            const sizeText=result.size?(' — '+(Number(result.size)/1024/1024).toFixed(2)+' MB'):'';
+            document.getElementById('attachment-viewer-meta').textContent=(currentAttachmentMime.startsWith('image/')?'صورة أصلية — عرض ملائم للشاشة مع تكبير':'ملف PDF — معاينة داخل المنصة')+sizeText;
+            const isImage=currentAttachmentMime.startsWith('image/');
+            if(isImage){
+              frame.style.display='none';imageStage.style.display='flex';loading.style.display='none';
+              await new Promise((resolve,reject)=>{
+                image.onload=()=>resolve();image.onerror=()=>reject(new Error('تعذر فك ترميز الصورة؛ قد يكون الملف تالفاً'));
+                image.src=currentAttachmentObjectUrl;
+                if(image.complete&&image.naturalWidth)resolve();
+              });
+              if(image.decode){try{await image.decode();}catch(decodeError){/* onload already confirms that the image is displayable */}}
+              requestAnimationFrame(()=>{fitAttachmentImage();});
+            }else{
+              imageStage.style.display='none';frame.src=currentAttachmentObjectUrl;frame.style.display='block';loading.style.display='none';
+            }
+            setAttachmentViewerButtons(true,isImage);
+          }catch(error){
+            loading.style.display='flex';loading.textContent=error.message||'تعذر عرض المرفق داخل المنصة';
+            showToast(error.message||'تعذر عرض المرفق داخل المنصة');
+          }
+        }
+        function downloadCurrentAttachment(){
+          if(!currentAttachmentObjectUrl||!currentAttachmentBlob){showToast('لم يكتمل تحميل المرفق بعد');return;}
+          const link=document.createElement('a');link.href=currentAttachmentObjectUrl;link.download=currentAttachmentName||'مرفق';link.style.display='none';
+          document.body.appendChild(link);link.click();link.remove();showToast('بدأ تنزيل المرفق إلى جهازك');
+        }
+        function printCurrentAttachment(){
+          if(!currentAttachmentObjectUrl||!currentAttachmentBlob){showToast('لم تكتمل معاينة المرفق بعد');return;}
+          const printWindow=window.open('','_blank');
+          if(!printWindow){showToast('اسمح بفتح نافذة جديدة من المتصفح حتى تتم الطباعة');return;}
+          if(currentAttachmentMime.startsWith('image/')){
+            const safeTitle=escapeHtml(currentAttachmentName||'صورة مرفق');
+            printWindow.document.open();
+            printWindow.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+safeTitle+'</title><style>html,body{margin:0;padding:0;background:#fff}body{display:flex;justify-content:center;align-items:center;min-height:100vh}img{display:block;max-width:100%;max-height:98vh;width:auto;height:auto;object-fit:contain}@page{size:auto;margin:8mm}@media print{body{min-height:0}img{max-width:100%;max-height:98vh}}</style></head><body><img id="print-image" src="'+currentAttachmentObjectUrl+'" alt="'+safeTitle+'"></body></html>');
+            printWindow.document.close();
+            const printImage=printWindow.document.getElementById('print-image');
+            const doPrint=()=>setTimeout(()=>{try{printWindow.focus();printWindow.print();}catch(printError){}},250);
+            if(printImage.complete&&printImage.naturalWidth)doPrint();else printImage.onload=doPrint;
+          }else{
+            printWindow.location.href=currentAttachmentObjectUrl;
+            showToast('افتح أمر الطباعة من عارض PDF في النافذة الجديدة');
+          }
         }
         function closeAttachmentViewer(){
-          const modal=document.getElementById('attachment-viewer-modal'),frame=document.getElementById('attachment-viewer-frame');
-          if(frame)frame.removeAttribute('src');if(modal)modal.style.display='none';
+          const modal=document.getElementById('attachment-viewer-modal'),frame=document.getElementById('attachment-viewer-frame'),image=document.getElementById('attachment-viewer-image');
+          if(frame)frame.removeAttribute('src');if(image)image.removeAttribute('src');if(modal)modal.style.display='none';
           if(currentAttachmentObjectUrl){URL.revokeObjectURL(currentAttachmentObjectUrl);currentAttachmentObjectUrl='';}
+          currentAttachmentBlob=null;currentAttachmentName='';currentAttachmentMime='';currentAttachmentZoom=1;
+          setAttachmentViewerButtons(false,false);
         }
+        window.addEventListener('resize',()=>{
+          const modal=document.getElementById('attachment-viewer-modal');
+          if(modal&&modal.style.display==='flex'&&currentAttachmentMime.startsWith('image/'))requestAnimationFrame(updateAttachmentImageSize);
+        });
 
         function renderCurrentArchive() {
             const q = document.getElementById('arch-search').value.toLowerCase();
